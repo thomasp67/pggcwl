@@ -1,0 +1,470 @@
+{
+  "competitionName": "Port Glasgow Golf Club - Competitions Master Configuration",
+  "description": "Centralized competition registry and modular rules for Winter and Summer seasons",
+  "defaultFormat": "Nett Strokeplay",
+  "defaultSeason": "winter",
+  "seasons": {
+    "winter": {
+      "name": "Winter Season",
+      "icon": "❄️",
+      "startDate": "2026-10-31",
+      "endDate": "2027-03-14",
+      "totalWeeks": 20,
+      "defaultFormat": "Stableford"
+    },
+    "summer": {
+      "name": "Summer Season",
+      "icon": "☀️",
+      "startDate": "2027-04-03",
+      "endDate": "2027-09-26",
+      "totalWeeks": 26,
+      "defaultFormat": "Nett Strokeplay"
+    }
+  },
+  "formats": [
+    {
+      "id": "nett_strokeplay",
+      "name": "Nett Strokeplay",
+      "badgeClass": "format-strokeplay",
+      "isDefault": true,
+      "description": "Regular 18-hole strokeplay scored as Gross minus Course Playing Handicap strokes."
+    },
+    {
+      "id": "stableford",
+      "name": "Stableford",
+      "badgeClass": "format-stableford",
+      "description": "Points based scoring relative to net par on each hole."
+    },
+    {
+      "id": "matchplay",
+      "name": "Matchplay",
+      "badgeClass": "format-matchplay",
+      "description": "Hole-by-hole match play with 3 points for win, 1 point for draw."
+    },
+    {
+      "id": "gross_strokeplay",
+      "name": "Gross Strokeplay",
+      "badgeClass": "format-scratch",
+      "description": "Scratch medal competition scored on pure gross score."
+    },
+    {
+      "id": "eclectic",
+      "name": "Eclectic",
+      "badgeClass": "format-eclectic",
+      "description": "Best 18-hole composite score recorded over the season."
+    }
+  ],
+  "competitions": [
+    {
+      "id": "winter_sweep",
+      "name": "Weekend Stableford Sweep",
+      "shortName": "Stableford",
+      "season": "winter",
+      "format": "Stableford",
+      "scoringType": "stableford",
+      "day": "Weekend",
+      "description": "Weekly individual Stableford sweep with progressive handicap cut adjustments",
+      "active": true,
+      "settings": {
+        "entryFee": 2,
+        "tiers": [
+          {
+            "minEntrants": 16,
+            "shares": [
+              0.5,
+              0.3,
+              0.2
+            ],
+            "description": "16+ players: 1st gets 50%, 2nd gets 30%, 3rd gets 20%"
+          },
+          {
+            "minEntrants": 10,
+            "shares": [
+              0.65,
+              0.35
+            ],
+            "description": "10-15 players: 1st gets 65%, 2nd gets 35%"
+          }
+        ]
+      }
+    },
+    {
+      "id": "winter_league",
+      "name": "Winter League",
+      "shortName": "League",
+      "season": "winter",
+      "format": "Stableford (Best 10)",
+      "scoringType": "stableford_accumulator",
+      "day": "Weekend",
+      "description": "Best 10 Stableford scores accumulated across the 20-week season",
+      "active": true,
+      "settings": {
+        "countingWeeks": 10,
+        "totalWeeks": 20
+      }
+    },
+    {
+      "id": "winter_cup",
+      "name": "Winter League Cup",
+      "shortName": "Cup",
+      "season": "winter",
+      "format": "Matchplay",
+      "scoringType": "matchplay",
+      "day": "Weekend",
+      "description": "Round-robin matchplay group stage across 5 handicap pots followed by Top 16 knockout tree",
+      "active": true,
+      "configFile": "cup.json",
+      "settings": {
+        "competitionName": "Cup",
+        "description": "Round-robin matchplay group stage across 5 handicap pots, followed by Top 16 knockout tree",
+        "startWeek": 3,
+        "potsCount": 5,
+        "potSize": 10,
+        "totalPlayers": 51,
+        "groupWeeks": 9,
+        "scoring": {
+          "winPoints": 3,
+          "drawPoints": 1,
+          "lossPoints": 0
+        },
+        "knockout": {
+          "qualifiers": 16,
+          "roundOf16Week": 12,
+          "quarterFinalsWeek": 13,
+          "semiFinalsWeek": 14,
+          "finalWeek": 15
+        }
+      }
+    },
+    {
+      "id": "summer_cup",
+      "name": "Summer Matchplay Cup",
+      "shortName": "Summer Cup",
+      "season": "summer",
+      "format": "Matchplay",
+      "scoringType": "matchplay",
+      "day": "Saturday",
+      "description": "Summer season matchplay tournament with seeded handicap pots and knockout finals",
+      "active": false,
+      "configFile": "cup.json",
+      "settings": {
+        "competitionName": "Summer Cup",
+        "description": "Summer Matchplay tournament across handicap pots followed by knockout finals",
+        "startWeek": 1,
+        "potsCount": 4,
+        "potSize": 8,
+        "totalPlayers": 32,
+        "groupWeeks": 7,
+        "scoring": {
+          "winPoints": 3,
+          "drawPoints": 1,
+          "lossPoints": 0
+        },
+        "knockout": {
+          "qualifiers": 8,
+          "roundOf16Week": 0,
+          "quarterFinalsWeek": 8,
+          "semiFinalsWeek": 9,
+          "finalWeek": 10
+        }
+      }
+    },
+    {
+      "id": "winter_lastman",
+      "name": "Last Man Standing",
+      "shortName": "Last Man",
+      "season": "winter",
+      "format": "Survival Elimination",
+      "scoringType": "elimination",
+      "day": "Weekend",
+      "description": "Hole-by-hole elimination competition requiring 1+ Stableford point to survive",
+      "active": true,
+      "configFile": "lastman.json",
+      "settings": {
+        "pointsToSurvive": 1,
+        "initialLives": 0,
+        "eligibility": "league",
+        "holeOrder": "hole_asc",
+        "hideUnplayedEliminations": false,
+        "hideCompetitionSettings": true,
+        "hideInfoSection": true
+      }
+    },
+    {
+      "id": "summer_lastman",
+      "name": "Summer Last Man Standing",
+      "shortName": "Summer Last Man",
+      "season": "summer",
+      "format": "Survival Elimination",
+      "scoringType": "elimination",
+      "day": "Saturday",
+      "description": "Summer hole-by-hole elimination competition requiring target points to survive",
+      "active": false,
+      "configFile": "lastman.json",
+      "settings": {
+        "pointsToSurvive": 1,
+        "initialLives": 1,
+        "eligibility": "all",
+        "holeOrder": "hole_asc",
+        "hideUnplayedEliminations": false,
+        "hideCompetitionSettings": true,
+        "hideInfoSection": false
+      }
+    },
+    {
+      "id": "winter_magic2s",
+      "name": "Magic 2's Sweep",
+      "shortName": "Magic 2's",
+      "season": "winter",
+      "format": "Gross 2s Sweep",
+      "scoringType": "magic2s",
+      "day": "Weekend",
+      "description": "Weekly 2s sweep on drawn par-3 holes and gross-2 birdies/eagles",
+      "active": true,
+      "configFile": "magic2s.json",
+      "settings": {
+        "competitionName": "Magic 2's",
+        "par3Holes": [
+          1,
+          9,
+          12,
+          13,
+          17,
+          18
+        ],
+        "allowPar4And5Twos": true,
+        "description": "Magic 2's competition: 20 combinations of 3 par-3 holes drawn from the 6 course par-3s (1, 9, 12, 13, 17, 18). Any gross 2 on the 3 drawn holes, or on any Par 4 / Par 5, is eligible.",
+        "weeks": {
+          "1": [
+            9,
+            12,
+            17
+          ],
+          "2": [
+            9,
+            17,
+            18
+          ],
+          "3": [
+            0,
+            0,
+            0
+          ],
+          "4": [
+            0,
+            0,
+            0
+          ],
+          "5": [
+            0,
+            0,
+            0
+          ],
+          "6": [
+            0,
+            0,
+            0
+          ],
+          "7": [
+            0,
+            0,
+            0
+          ],
+          "8": [
+            0,
+            0,
+            0
+          ],
+          "9": [
+            0,
+            0,
+            0
+          ],
+          "10": [
+            0,
+            0,
+            0
+          ],
+          "11": [
+            0,
+            0,
+            0
+          ],
+          "12": [
+            0,
+            0,
+            0
+          ],
+          "13": [
+            0,
+            0,
+            0
+          ],
+          "14": [
+            0,
+            0,
+            0
+          ],
+          "15": [
+            0,
+            0,
+            0
+          ],
+          "16": [
+            0,
+            0,
+            0
+          ],
+          "17": [
+            0,
+            0,
+            0
+          ],
+          "18": [
+            0,
+            0,
+            0
+          ],
+          "19": [
+            0,
+            0,
+            0
+          ],
+          "20": [
+            0,
+            0,
+            0
+          ]
+        }
+      }
+    },
+    {
+      "id": "summer_magic2s",
+      "name": "Summer Magic 2's",
+      "shortName": "Summer 2's",
+      "season": "summer",
+      "format": "Gross 2s Sweep",
+      "scoringType": "magic2s",
+      "day": "Saturday",
+      "description": "Summer weekly 2s sweep on drawn par-3 holes and gross 2s",
+      "active": false,
+      "configFile": "magic2s.json",
+      "settings": {
+        "competitionName": "Summer Magic 2's",
+        "par3Holes": [
+          1,
+          9,
+          12,
+          13,
+          17,
+          18
+        ],
+        "allowPar4And5Twos": true,
+        "description": "Summer Magic 2's on drawn par 3 holes and gross 2s",
+        "weeks": {}
+      }
+    },
+    {
+      "id": "winter_eclectic",
+      "name": "Eclectic Competition",
+      "shortName": "Eclectic",
+      "season": "winter",
+      "format": "Gross / Nett Eclectic",
+      "scoringType": "eclectic",
+      "day": "Weekend",
+      "description": "Best score on each of the 18 holes accumulated across all competition rounds",
+      "active": true,
+      "configFile": "eclectic.json",
+      "settings": {
+        "winner": "total",
+        "hideWinnerDropdown": true,
+        "hideNonMembers": false
+      }
+    },
+    {
+      "id": "summer_eclectic",
+      "name": "Summer Eclectic",
+      "shortName": "Summer Eclectic",
+      "season": "summer",
+      "format": "Gross / Nett Eclectic",
+      "scoringType": "eclectic",
+      "day": "Saturday",
+      "description": "Summer 18-hole composite eclectic best scores",
+      "active": false,
+      "configFile": "eclectic.json",
+      "settings": {
+        "winner": "nett",
+        "hideWinnerDropdown": false,
+        "hideNonMembers": false
+      }
+    },
+    {
+      "id": "winter_bingo",
+      "name": "Net Birdie Bingo",
+      "shortName": "Bingo",
+      "season": "winter",
+      "format": "Bingo Card",
+      "scoringType": "bingo",
+      "day": "Weekend",
+      "description": "First player to record a net birdie on all 18 holes wins",
+      "active": true,
+      "configFile": "bingo.json",
+      "settings": {
+        "winner": "nett",
+        "hideModeOptions": true,
+        "hideProgressBanner": true,
+        "eligibility": "all",
+        "hideEligibility": true
+      }
+    },
+    {
+      "id": "summer_bingo",
+      "name": "Summer Par / Birdie Bingo",
+      "shortName": "Summer Bingo",
+      "season": "summer",
+      "format": "Bingo Card",
+      "scoringType": "bingo",
+      "day": "Saturday",
+      "description": "Summer 18-hole card completion race",
+      "active": false,
+      "configFile": "bingo.json",
+      "settings": {
+        "winner": "nett",
+        "hideModeOptions": false,
+        "hideProgressBanner": false,
+        "eligibility": "all",
+        "hideEligibility": false
+      }
+    }
+  ],
+  "prizes": {
+    "sweep": {
+      "entryFee": 2,
+      "description": "Weekend Stableford Sweep prize fund (£2 per entrant) and payout percentages based on field size",
+      "tiers": [
+        {
+          "minEntrants": 16,
+          "shares": [
+            0.5,
+            0.3,
+            0.2
+          ],
+          "description": "16+ players: 1st gets 50%, 2nd gets 30%, 3rd gets 20%"
+        },
+        {
+          "minEntrants": 10,
+          "shares": [
+            0.65,
+            0.35
+          ],
+          "description": "10-15 players: 1st gets 65%, 2nd gets 35%"
+        }
+      ]
+    },
+    "magic2s": {
+      "entryFee": 1,
+      "eligibility": "league_only",
+      "description": "Magic 2's competition: £1 entry fee per round entrant. Total fund is total entrants x £1. League prize pot is league entrants x £1. Only league members are eligible to win."
+    }
+  }
+}

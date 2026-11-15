@@ -7,7 +7,7 @@
   <meta http-equiv="Pragma" content="no-cache">
   <meta http-equiv="Expires" content="0">
   <title>Port Glasgow Golf Club - Winter Season Results</title>
-  <link rel="stylesheet" href="style.css?v=202611090313">
+  <link rel="stylesheet" href="style.css?v=202611151512">
   <link rel="icon" type="image/png" href="image/pggc_logo.png">
 </head>
 <body>
@@ -30,7 +30,7 @@
           <p>Winter season results</p>
         </div>
       </div>
-      <div class="meta-badges" id="league-meta-badges">
+      <div class="meta-badges col-desktop-only" id="league-meta-badges">
         <span class="meta-pill">Par: <strong id="meta-par">67</strong></span>
         <span class="meta-pill">Stroke Limit: <strong id="meta-stroke-limit">36</strong></span>
         <span class="meta-pill">Active: <strong id="meta-latest-week">Loading...</strong></span>
@@ -113,13 +113,13 @@
       <!-- Controls Bar (Week nav, search, options on separate line below) -->
       <div class="panel-controls-bar">
         <div class="panel-options-group">
-          <label class="checkbox-control" id="lbl-weekly-league-filter" for="weekly-hide-non-league" title="Click to filter: All Players ➔ League Only ➔ Non-League Only">
+          <label class="checkbox-control cycle-control" id="lbl-weekly-league-filter" for="weekly-hide-non-league" title="Click to filter: All Players ➔ League Only ➔ Non-League Only">
             <input type="checkbox" id="weekly-hide-non-league">
-            <span id="weekly-league-filter-text">All Players</span>
+            <span id="weekly-league-filter-text">👥 All Players</span>
           </label>
-          <label class="checkbox-control col-desktop-only" for="weekly-show-gross" title="Show gross scores instead of Stableford points on hole columns">
+          <label class="checkbox-control cycle-control" id="lbl-weekly-score-mode" for="weekly-show-gross" title="Click to cycle: Stableford ➔ Gross ➔ Nett ➔ Par 3">
             <input type="checkbox" id="weekly-show-gross">
-            <span>Show Gross Scores</span>
+            <span id="weekly-score-mode-text">⭐ Stableford</span>
           </label>
         </div>
         <div class="panel-nav-group">
@@ -142,7 +142,7 @@
           <table class="data-table" id="weekly-table">
             <thead>
               <tr>
-                <th class="text-center pos-col" style="width: 4%;">Pos</th>
+                <th class="text-center pos-col sortable-th" data-sort="pos" style="width: 4%;" title="Click to sort by Position">Pos<span class="sort-icon"></span></th>
                 <th class="sticky-col-name player-name-col" style="width: 19%;"><span class="th-full">Player Name</span><span class="th-short">Player</span></th>
                 <th class="text-center hole-col" title="Hole 1 points">1</th>
                 <th class="text-center hole-col" title="Hole 2 points">2</th>
@@ -162,9 +162,8 @@
                 <th class="text-center hole-col" title="Hole 16 points">16</th>
                 <th class="text-center hole-col" title="Hole 17 points">17</th>
                 <th class="text-center hole-col" title="Hole 18 points">18</th>
-                <th class="text-center total-score-col" style="width: 5%;" title="Total Stableford points">Total</th>
-                <th class="text-center countback-col" style="width: 7%;" title="Countback: Back 9 / Back 6 / Back 3">Countback</th>
-                <th class="text-center cut-col" style="width: 4.5%;" title="Handicap adjustment / cut earned this round">Cut</th>
+                <th class="text-center total-score-col sortable-th" data-sort="total" style="width: 5%;" title="Total Stableford points"><span class="th-label">TOT</span><span class="sort-icon"></span></th>
+                <th class="text-center cut-col sortable-th" data-sort="cut" style="width: 4.5%;" title="Handicap adjustment / cut earned this round">CUT<span class="sort-icon"></span></th>
               </tr>
             </thead>
             <tbody id="weekly-tbody">
@@ -184,6 +183,12 @@
 
       <!-- Controls Bar (Week nav, search, options on separate line below) -->
       <div class="panel-controls-bar">
+        <div class="panel-options-group">
+          <label class="checkbox-control cycle-control" id="lbl-leaderboard-score-mode" for="leaderboard-score-mode" title="Click to cycle: Stableford ➔ Gross ➔ Nett ➔ Par 3">
+            <input type="checkbox" id="leaderboard-score-mode">
+            <span id="leaderboard-score-mode-text">⭐ Stableford</span>
+          </label>
+        </div>
         <div class="panel-nav-group">
           <div class="week-nav-group">
             <button type="button" id="btn-leaderboard-prev" class="week-nav-btn" title="View previous week league table">◀ Prev</button>
@@ -205,12 +210,12 @@
             <thead>
               <tr>
                 <th class="text-center pos-col sortable-th" data-sort="pos" style="width: 4%;" title="Click to sort by Position (Smallest to Largest / Largest to Smallest)"><span class="th-full">Pos</span><span class="th-short">Pos</span><span class="sort-icon"></span></th>
-                <th class="sticky-col-name player-name-col" style="width: 18%;"><span class="th-full">Player Name</span><span class="th-short">Player</span></th>
-                <th class="text-center total-cut-col sortable-th" data-sort="cut" style="width: 7%;" title="Click to sort by Total Cut (Smallest to Largest / Largest to Smallest)"><span class="th-full">Total Cut</span><span class="th-short">Cut</span><span class="sort-icon"></span></th>
-                <th class="text-center rounds-col sortable-th" data-sort="round" style="width: 6%;" title="Click to sort by Rounds Played"><span class="th-full">Rounds</span><span class="th-short">Rounds</span><span class="sort-icon"></span></th>
-                <th class="text-center avg-col col-desktop-only sortable-th" data-sort="avg" style="width: 6%;" title="Click to sort by Average points (Sum of all rounds played / Rounds played)"><span class="th-full">Average</span><span class="th-short">Avg</span><span class="sort-icon"></span></th>
-                <th class="text-center money-col col-desktop-only sortable-th" data-sort="money" style="width: 8%;" title="Click to sort by Prize Money Won"><span class="th-full">Money Won</span><span class="th-short">Won</span><span class="sort-icon"></span></th>
-                <th class="text-center total-score-col sortable-th" data-sort="total" style="width: 7%;" title="Click to sort by Total Score"><span class="th-full">Total</span><span class="th-short">Total</span><span class="sort-icon"></span></th>
+                <th class="sticky-col-name player-name-col" style="width: 21.5%;"><span class="th-full">Player Name</span><span class="th-short">Player</span></th>
+                <th class="text-center total-cut-col sortable-th" data-sort="cut" style="width: 5.5%;" title="Click to sort by Total Cut (Smallest to Largest / Largest to Smallest)"><span class="th-full">CUT</span><span class="th-short">CUT</span><span class="sort-icon"></span></th>
+                <th class="text-center rounds-col sortable-th" data-sort="round" style="width: 6%;" title="Click to sort by Rounds Played"><span class="th-full">PLD</span><span class="th-short">PLD</span><span class="sort-icon"></span></th>
+                <th class="text-center avg-col col-desktop-only sortable-th" data-sort="avg" style="width: 6%;" title="Click to sort by Average points (Sum of all rounds played / Rounds played)"><span class="th-full">AVE</span><span class="th-short">AVE</span><span class="sort-icon"></span></th>
+                <th class="text-center money-col col-desktop-only sortable-th" data-sort="money" style="width: 6%;" title="Click to sort by Prize Money Won"><span class="th-full">MONEY</span><span class="th-short">MONEY</span><span class="sort-icon"></span></th>
+                <th class="text-center total-score-col sortable-th" data-sort="total" style="width: 7%;" title="Click to sort by Total Score"><span class="th-full">TOT</span><span class="th-short">TOT</span><span class="sort-icon"></span></th>
                 <th class="text-center score-col" style="width: 4.4%;" title="1st best score">1</th>
                 <th class="text-center score-col" style="width: 4.4%;" title="2nd best score">2</th>
                 <th class="text-center score-col" style="width: 4.4%;" title="3rd best score">3</th>
@@ -221,7 +226,6 @@
                 <th class="text-center score-col" style="width: 4.4%;" title="8th best score">8</th>
                 <th class="text-center score-col" style="width: 4.4%;" title="9th best score">9</th>
                 <th class="text-center score-col" style="width: 4.4%;" title="10th best score">10</th>
-                <th class="text-center hilo-col col-mobile-only" title="Best score / 10th best score (Drop score)">Hi/Lo</th>
               </tr>
             </thead>
             <tbody id="leaderboard-tbody">
@@ -276,8 +280,8 @@
               <tr id="eclectic-thead-tr">
                 <th class="text-center pos-col" style="width: 4%;">Pos</th>
                 <th class="sticky-col-name player-name-col" style="width: 18%;"><span class="th-full">Player Name</span><span class="th-short">Player</span></th>
-                <th class="text-center rounds-col" style="width: 5%;" title="Rounds played up to this week"><span class="th-full">Rounds</span><span class="th-short">Rounds</span></th>
-                <th class="text-center total-score-col points-col" style="width: 5.5%;" title="Eclectic Total Stableford points"><span class="th-full">Total</span><span class="th-short">Tot</span></th>
+                <th class="text-center rounds-col" style="width: 5%;" title="Rounds played up to this week"><span class="th-full">PLD</span><span class="th-short">PLD</span></th>
+                <th class="text-center total-score-col points-col" style="width: 5.5%;" title="Eclectic Total Stableford points"><span class="th-full">TOT</span><span class="th-short">TOT</span></th>
                 <th class="text-center hole-col" title="Hole 1 best score">1</th>
                 <th class="text-center hole-col" title="Hole 2 best score">2</th>
                 <th class="text-center hole-col" title="Hole 3 best score">3</th>
@@ -350,7 +354,7 @@
                 <th class="sticky-col-name player-name-col" style="width: 260px;"><span class="th-full">Player Name</span><span class="th-short">Player</span></th>
                 <th class="text-center magic2s-count-col" style="width: 90px;" title="Number of Magic 2s scored this round"><span class="th-full">Magic 2s</span><span class="th-short">Magic</span></th>
                 <th class="text-center magic2s-details-col" style="width: 260px;" title="All 6 Par 3s: Grey = Non-qualifier, Green = Qualifier, Gold = Magic 2"><span class="th-full">Details</span><span class="th-short">Details</span></th>
-                <th class="text-center magic2s-prize-col" style="width: 100px;" title="Magic 2's Prize Won"><span class="th-full">Prize</span><span class="th-short">Prize</span></th>
+                <th class="text-center magic2s-prize-col" style="width: 100px;" title="Magic 2's Prize Won"><span class="th-full">MONEY</span><span class="th-short">MONEY</span></th>
               </tr>
             </thead>
             <tbody id="magic2s-weekly-tbody">
@@ -534,34 +538,49 @@
             <button type="button" id="btn-cup-mode-bracket" class="cup-mode-btn" title="View Projected Top 16 Knockout Bracket">🌳 Knockout</button>
           </div>
         </div>
-        <div class="panel-search-group" id="cup-search-group">
+        <div id="cup-desktop-fixtures-nav" class="panel-nav-group cup-fixtures-nav-group cup-desktop-fixtures-nav">
+          <button type="button" id="btn-cup-desktop-prev" class="cup-nav-btn" title="Previous Week Fixtures">◀ Prev</button>
+          <select id="cup-desktop-week-select" class="select-control cup-week-select" title="Jump to specific week">
+            <!-- Dynamically populated -->
+          </select>
+          <button type="button" id="btn-cup-desktop-next" class="cup-nav-btn" title="Next Week Fixtures">Next ▶</button>
+        </div>
+        <div class="panel-search-group cup-controls-right" id="cup-search-group">
           <input type="text" id="cup-search" class="search-input" placeholder="Search player name...">
         </div>
       </div>
 
-      <!-- Subview 1: Unified 50-Player League Standings -->
+      <!-- Subview 1: Unified League Standings (+ Desktop Stacked Fixtures) -->
       <div id="cup-view-table" class="cup-subview">
-        <div class="table-card">
-          <div class="table-responsive">
-            <table class="data-table" id="cup-standings-table">
-              <thead>
-                <tr id="cup-standings-thead-tr">
-                  <th class="text-center pos-col">Pos</th>
-                  <th class="sticky-col-name player-name-col"><span class="th-full">Player Name</span><span class="th-short">Player</span></th>
-                  <th class="text-center cup-pot-col" title="Group Pot and Seed">Pot</th>
-                  <th class="text-center cup-pld-col" title="Matches Played">Pld</th>
-                  <th class="text-center cup-record-col" title="Matches Won (3 pts)">W</th>
-                  <th class="text-center cup-record-col" title="Matches Drawn (1 pt)">D</th>
-                  <th class="text-center cup-record-col" title="Matches Lost (0 pts)">L</th>
-                  <th class="text-center cup-diff-col" title="Differential bonus (Points above 35 points: 36 is 0, 37 is +1, 38 is +2, etc.)">Diff</th>
-                  <th class="text-center cup-pts-col" title="Cup Points (3 for win, 1 for draw, 0 for loss)">Pts</th>
-                </tr>
-              </thead>
-              <tbody id="cup-standings-tbody">
-                <!-- Rendered dynamically -->
-              </tbody>
-            </table>
+        <div class="cup-table-split">
+          <div class="table-card cup-standings-card">
+            <div class="table-responsive">
+              <table class="data-table" id="cup-standings-table">
+                <thead>
+                  <tr id="cup-standings-thead-tr">
+                    <th class="text-center pos-col">Pos</th>
+                    <th class="sticky-col-name player-name-col"><span class="th-full">Player Name</span><span class="th-short">Player</span></th>
+                    <th class="text-center cup-pot-col" title="Group Pot and Seed">Pot</th>
+                    <th class="text-center cup-pld-col" title="Matches Played">Pld</th>
+                    <th class="text-center cup-record-col" title="Matches Won (3 pts)">W</th>
+                    <th class="text-center cup-record-col" title="Matches Drawn (1 pt)">D</th>
+                    <th class="text-center cup-record-col" title="Matches Lost (0 pts)">L</th>
+                    <th class="text-center cup-diff-col" title="Differential bonus (Points above 35 points: 36 is 0, 37 is +1, 38 is +2, etc.)">Diff</th>
+                    <th class="text-center cup-pts-col" title="Cup Points (3 for win, 1 for draw, 0 for loss)">Pts</th>
+                  </tr>
+                </thead>
+                <tbody id="cup-standings-tbody">
+                  <!-- Rendered dynamically -->
+                </tbody>
+              </table>
+            </div>
           </div>
+
+          <aside id="cup-desktop-fixtures-panel" class="cup-desktop-fixtures-panel" aria-label="Cup Fixtures">
+            <div id="cup-desktop-fixtures-container">
+              <!-- Rendered dynamically: Pot groupings stacked vertically -->
+            </div>
+          </aside>
         </div>
       </div>
 
@@ -573,11 +592,11 @@
             <label for="cup-pot-select">Pot:</label>
             <select id="cup-pot-select" class="select-control" title="Filter Fixtures by Pot">
               <option value="all">All Pots</option>
-              <option value="1">Pot 1 (Championship)</option>
-              <option value="2">Pot 2 (First Division)</option>
-              <option value="3">Pot 3 (Second Division)</option>
-              <option value="4">Pot 4 (Third Division)</option>
-              <option value="5">Pot 5 (Fourth Division)</option>
+              <option value="1">Pot 1</option>
+              <option value="2">Pot 2</option>
+              <option value="3">Pot 3</option>
+              <option value="4">Pot 4</option>
+              <option value="5">Pot 5</option>
             </select>
           </div>
           <div class="cup-fixtures-nav-group">
@@ -653,11 +672,11 @@
                 <th class="text-center sortable-th stats-hole-col" data-sort="hole" title="Click to sort by Hole Number"><span class="th-full">Hole</span><span class="th-short">Hole</span><span class="sort-icon"></span></th>
                 <th class="text-left sortable-th stats-name-col col-desktop-only" data-sort="name" title="Click to sort by Hole Name"><span class="th-full">Hole Name</span><span class="th-short">Name</span><span class="sort-icon"></span></th>
                 <th class="text-center sortable-th stats-par-col col-desktop-only" data-sort="par" title="Click to sort by Par"><span class="th-full">Par</span><span class="th-short">Par</span><span class="sort-icon"></span></th>
-                <th class="text-center sortable-th stats-si-col" data-sort="si" title="Click to sort by Stroke Index"><span class="th-full">Stroke Index</span><span class="th-short">SI</span><span class="sort-icon"></span></th>
-                <th class="text-center sortable-th stats-rank-col" data-sort="rank" title="Click to sort by Difficulty Rank (1 to 18)"><span class="th-full">Difficulty Rank</span><span class="th-short">RANK</span><span class="sort-icon"></span></th>
-                <th class="text-center sortable-th stats-avg-col" data-sort="avg" title="Click to sort by Scoring Average"><span class="th-full">Average Score</span><span class="th-short">AVE</span><span class="sort-icon"></span></th>
+                <th class="text-center sortable-th stats-si-col" data-sort="si" title="Click to sort by Stroke Index"><span class="th-full">SI</span><span class="th-short">SI</span><span class="sort-icon"></span></th>
+                <th class="text-center sortable-th stats-rank-col" data-sort="rank" title="Click to sort by Difficulty Rank (1 to 18)"><span class="th-full">Rank</span><span class="th-short">RANK</span><span class="sort-icon"></span></th>
+                <th class="text-center sortable-th stats-avg-col" data-sort="avg" title="Click to sort by Scoring Average"><span class="th-full">AVE</span><span class="th-short">AVE</span><span class="sort-icon"></span></th>
                 <th class="text-center sortable-th stats-diff-col" data-sort="diff" title="Click to sort by Score relative to Par"><span class="th-full">vs Par</span><span class="th-short">VS PAR</span><span class="sort-icon"></span></th>
-                <th class="text-center sortable-th stats-scores-col col-desktop-only" data-sort="scores" title="Click to sort by Total Recorded Scores"><span class="th-full">Scores</span><span class="th-short">Rds</span><span class="sort-icon"></span></th>
+                <th class="text-center sortable-th stats-scores-col col-desktop-only" data-sort="scores" title="Click to sort by Total Recorded Scores"><span class="th-full">PLD</span><span class="th-short">PLD</span><span class="sort-icon"></span></th>
                 <th class="text-center sortable-th stats-dist-col col-desktop-only" data-sort="birdies" title="Click to sort by Birdies or better"><span class="th-full">Birdies</span><span class="th-short">Birdies</span><span class="sort-icon"></span></th>
                 <th class="text-center sortable-th stats-dist-col col-desktop-only" data-sort="pars" title="Click to sort by Pars"><span class="th-full">Pars</span><span class="th-short">Pars</span><span class="sort-icon"></span></th>
                 <th class="text-center sortable-th stats-dist-col col-desktop-only" data-sort="bogeys" title="Click to sort by Bogeys"><span class="th-full">Bogeys</span><span class="th-short">Bogeys</span><span class="sort-icon"></span></th>
@@ -685,11 +704,9 @@
       <!-- Controls Bar (Filter pills on left, search box on right) -->
       <div class="panel-controls-bar">
         <div class="panel-options-group">
-          <div class="fixtures-filter-group" role="group" aria-label="Fixtures Filter">
-            <button type="button" class="fixtures-filter-btn active" data-filter="all" id="btn-fixtures-filter-all">All (<span id="fixtures-count-all">20</span>)</button>
-            <button type="button" class="fixtures-filter-btn" data-filter="completed" id="btn-fixtures-filter-completed">Completed (<span id="fixtures-count-completed">2</span>)</button>
-            <button type="button" class="fixtures-filter-btn" data-filter="upcoming" id="btn-fixtures-filter-upcoming">Upcoming (<span id="fixtures-count-upcoming">18</span>)</button>
-          </div>
+          <button type="button" id="btn-fixtures-season-toggle" class="fixtures-toggle-btn fixtures-season-btn season-winter" title="Current: Winter. Click to switch to Summer">❄️ WINTER</button>
+          <button type="button" id="btn-fixtures-status-toggle" class="fixtures-toggle-btn fixtures-status-btn status-future" title="Current: Future Fixtures. Click to view Completed">FUTURE</button>
+          <button type="button" id="btn-fixtures-day-toggle" class="fixtures-toggle-btn fixtures-day-cycle-btn day-locked" disabled title="All Winter fixtures shown (Day filter only applies to Summer)">ALL</button>
         </div>
         <div class="panel-search-group">
           <input type="text" id="fixtures-search" class="search-input" placeholder="Search fixture, date, winner...">
@@ -702,11 +719,12 @@
           <table class="data-table" id="fixtures-table">
             <thead>
               <tr>
-                <th class="text-center fixture-week-col" style="width: 8%;"><span class="th-full">Week</span><span class="th-short">Wk</span></th>
-                <th class="fixture-name-col" style="width: 32%;"><span class="th-full">Competition</span><span class="th-short">Event</span></th>
-                <th class="fixture-date-col" style="width: 26%;">Date</th>
-                <th class="col-desktop-only fixture-format-col" style="width: 14%;">Format</th>
-                <th class="fixture-winner-col" style="width: 28%;">Winner</th>
+                <th class="text-center fixture-week-col" style="width: 48px;"><span class="th-full">Week</span><span class="th-short">Wk</span></th>
+                <th class="fixture-date-col" style="width: 82px;">Date</th>
+                <th class="fixture-day-col" style="width: 90px;">Day</th>
+                <th class="fixture-name-col" style="width: 44%;"><span class="th-full">Competition</span><span class="th-short">Event</span></th>
+                <th class="fixture-format-col" style="width: 15%;">Format</th>
+                <th class="fixture-winner-col" style="width: 21%;">Winner</th>
               </tr>
             </thead>
             <tbody id="fixtures-tbody">
@@ -719,7 +737,7 @@
 
   </main>
 
-  <script src="data/data.js?v=202611090313"></script>
-  <script src="app.js?v=202611090313"></script>
+  <script src="data/data.js?v=202611151512"></script>
+  <script src="app.js?v=202611151512"></script>
 </body>
 </html>

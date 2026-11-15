@@ -49,11 +49,15 @@
       hideBanner: false
     },
     weeklyLeagueFilter: 'all',    // Tri-state sweep filter: 'all' -> 'league' -> 'non-league'
+    weeklyScoreMode: 'points',    // Score display mode: 'points' -> 'gross' -> 'nett' -> 'par3'
+    leaderboardScoreMode: 'points', // League score display mode: 'points' -> 'gross' -> 'nett' -> 'par3'
     activeTab: null,              // ID of currently visible view panel (e.g. 'tab-weekly')
     leaderboardWeek: 0,           // Historical week selector for Winter League (0 = latest)
     leaderboardSortCol: null,     // Active sorting column on Winter League leaderboard
     leaderboardSortDir: 'desc',   // Direction of leaderboard sorting: 'asc' or 'desc'
     selectedWeek: 0,              // Active week number for Weekend Stableford sweep
+    weeklySortCol: null,          // Active sorting column on Weekly Stableford ('pos' | 'total' | 'cut')
+    weeklySortDir: 'desc',        // Direction of Weekly Stableford sorting ('asc' | 'desc')
     eclecticWeek: 0,              // Historical week ceiling for Eclectic standings (0 = latest)
     eclecticScoringMode: 'total', // Eclectic scoring format: 'total' (Gross) or 'nett' (Strokes)
     eclecticConfig: null,         // Eclectic rules & default winner (eclectic.json)
@@ -76,8 +80,11 @@
     cupData: null,                // Precalculated cup data (pots, fixtures, unified standings, bracket)
     statsSortCol: 'hole',         // Course Statistics active sorting column
     statsSortDir: 'asc',          // Direction of stats sorting: 'asc' or 'desc'
-    fixturesConfig: null,         // Winter Season Fixtures config (config/fixtures.json)
-    fixturesFilter: 'all'         // Active filter for fixtures: 'all' | 'completed' | 'upcoming'
+    fixturesConfig: null,         // Fixtures config (config/fixtures.json)
+    fixturesFilter: 'upcoming',   // Active filter for fixtures: 'upcoming' (future) | 'completed'
+    fixturesSeason: 'winter',     // Season toggle for fixtures: 'winter' | 'summer'
+    fixturesDayFilter: 'Saturday', // Day filter for fixtures: 'Saturday' (default for summer) | 'Wednesday' | 'other' | 'all'
+    competitionsConfig: null      // Master Competitions configuration (config/competitions.json)
   };
 
   // Hole names mapping
@@ -92,8 +99,6 @@
   const elements = {
     loadingState: document.getElementById('loading-state'),
     errorState: document.getElementById('error-state'),
-    errorMessage: document.getElementById('error-message'),
-    leagueMetaBadges: document.getElementById('league-meta-badges'),
     metaPar: document.getElementById('meta-par'),
     metaStrokeLimit: document.getElementById('meta-stroke-limit'),
     metaLatestWeek: document.getElementById('meta-latest-week'),
@@ -136,19 +141,16 @@
     magic2sWeekSelect: document.getElementById('magic2s-week-select'),
     magic2sSearch: document.getElementById('magic2s-search'),
     magic2sSubtitle: document.getElementById('magic2s-subtitle'),
-    magic2sHideNonLeague: document.getElementById('magic2s-hide-non-league'),
     btnMagic2sPrev: document.getElementById('btn-magic2s-prev'),
     btnMagic2sNext: document.getElementById('btn-magic2s-next'),
     magic2sDrawCard: document.getElementById('magic2s-draw-card'),
     magic2sMetricsCard: document.getElementById('magic2s-metrics-card'),
-    magic2sWeeklyTableCard: document.getElementById('magic2s-weekly-table-card'),
     magic2sWeeklyTbody: document.getElementById('magic2s-weekly-tbody'),
 
 
     // Last Man Standing
     lastmanBanner: document.getElementById('lastman-banner'),
     lastmanSubtitle: document.getElementById('lastman-subtitle'),
-    lastmanFilterStatus: document.getElementById('lastman-filter-status'),
     lastmanSearch: document.getElementById('lastman-search'),
     lastmanTheadTr: document.getElementById('lastman-thead-tr'),
     lastmanTbody: document.getElementById('lastman-tbody'),
@@ -179,16 +181,11 @@
     parbingoTbody: document.getElementById('parbingo-tbody'),
 
     // Winter League Cup (Concept Feature - /cup)
-    optTabCup: document.getElementById('opt-tab-cup'),
-    btnTabCup: document.getElementById('btn-tab-cup'),
-    btnCupExit: document.getElementById('btn-cup-exit'),
     cupSubtitle: document.getElementById('cup-subtitle'),
     btnCupModeTable: document.getElementById('btn-cup-mode-table'),
     btnCupModeFixtures: document.getElementById('btn-cup-mode-fixtures'),
     btnCupModePots: document.getElementById('btn-cup-mode-pots'),
     btnCupModeBracket: document.getElementById('btn-cup-mode-bracket'),
-    cupNavGroup: document.getElementById('cup-nav-group'),
-    cupSearchGroup: document.getElementById('cup-search-group'),
     btnCupPrev: document.getElementById('btn-cup-prev'),
     cupWeekSelect: document.getElementById('cup-week-select'),
     btnCupNext: document.getElementById('btn-cup-next'),
@@ -200,6 +197,11 @@
     cupViewBracket: document.getElementById('cup-view-bracket'),
     cupStandingsTbody: document.getElementById('cup-standings-tbody'),
     cupFixturesContainer: document.getElementById('cup-fixtures-container'),
+    btnCupDesktopPrev: document.getElementById('btn-cup-desktop-prev'),
+    cupDesktopWeekSelect: document.getElementById('cup-desktop-week-select'),
+    btnCupDesktopNext: document.getElementById('btn-cup-desktop-next'),
+    cupDesktopFixturesNav: document.getElementById('cup-desktop-fixtures-nav'),
+    cupDesktopFixturesContainer: document.getElementById('cup-desktop-fixtures-container'),
     cupPotsContainer: document.getElementById('cup-pots-container'),
     cupBracketContainer: document.getElementById('cup-bracket-container'),
     cupBracketRoundSelect: document.getElementById('cup-bracket-round-select'),
@@ -207,8 +209,6 @@
     btnCupBracketNext: document.getElementById('btn-cup-bracket-next'),
 
     // Course Statistics
-    optTabStats: document.getElementById('opt-tab-stats'),
-    btnTabStats: document.getElementById('btn-tab-stats'),
     statsSubtitle: document.getElementById('stats-subtitle'),
     statsRoundFilter: document.getElementById('stats-round-filter'),
     statsMetricsGrid: document.getElementById('stats-metrics-grid'),
@@ -216,14 +216,12 @@
     statsTfoot: document.getElementById('stats-tfoot'),
 
     // Fixtures View
-    optTabFixtures: document.getElementById('opt-tab-fixtures'),
-    btnTabFixtures: document.getElementById('btn-tab-fixtures'),
     fixturesSubtitle: document.getElementById('fixtures-subtitle'),
     fixturesSearch: document.getElementById('fixtures-search'),
+    btnFixturesSeasonToggle: document.getElementById('btn-fixtures-season-toggle'),
+    btnFixturesStatusToggle: document.getElementById('btn-fixtures-status-toggle'),
+    btnFixturesDayToggle: document.getElementById('btn-fixtures-day-toggle'),
     fixturesTbody: document.getElementById('fixtures-tbody'),
-    btnFixturesFilterAll: document.getElementById('btn-fixtures-filter-all'),
-    btnFixturesFilterCompleted: document.getElementById('btn-fixtures-filter-completed'),
-    btnFixturesFilterUpcoming: document.getElementById('btn-fixtures-filter-upcoming'),
 
     // Local file protocol notice
     localProtocolBanner: document.getElementById('local-protocol-banner'),
@@ -582,30 +580,42 @@
   const DEFAULT_FIXTURES_CONFIG = {
     competitionName: 'Winter Season Fixtures',
     description: 'Port Glasgow Golf Club Winter Season 2026/27 Fixtures Schedule',
+    season: 'winter',
     totalWeeks: 20,
     fixtures: [
-      { week: 1, name: 'Winter Sweep #1', date: '31 Oct 26 - 01 Nov 26', format: 'Stableford', status: 'completed', winner: '' },
-      { week: 2, name: 'Winter Sweep #2', date: '07 Nov 26 - 08 Nov 26', format: 'Stableford', status: 'completed', winner: '' },
-      { week: 3, name: 'Winter Sweep #3', date: '14 Nov 26 - 15 Nov 26', format: 'Stableford • Matchplay', cupStage: 'Cup: Round 1 (Group Stage)', status: 'upcoming', winner: '' },
-      { week: 4, name: 'Winter Sweep #4', date: '21 Nov 26 - 22 Nov 26', format: 'Stableford • Matchplay', cupStage: 'Cup: Round 2 (Group Stage)', status: 'upcoming', winner: '' },
-      { week: 5, name: 'Winter Sweep #5', date: '28 Nov 26 - 29 Nov 26', format: 'Stableford • Matchplay', cupStage: 'Cup: Round 3 (Group Stage)', status: 'upcoming', winner: '' },
-      { week: 6, name: 'Winter Sweep #6', date: '05 Dec 26 - 06 Dec 26', format: 'Stableford • Matchplay', cupStage: 'Cup: Round 4 (Group Stage)', status: 'upcoming', winner: '' },
-      { week: 7, name: 'Winter Sweep #7', date: '12 Dec 26 - 13 Dec 26', format: 'Stableford • Matchplay', cupStage: 'Cup: Round 5 (Group Stage)', status: 'upcoming', winner: '' },
-      { week: 8, name: 'Winter Sweep #8', date: '19 Dec 26 - 20 Dec 26', format: 'Stableford • Matchplay', cupStage: 'Cup: Round 6 (Group Stage)', status: 'upcoming', winner: '' },
-      { week: 9, name: 'Winter Sweep #9', date: '26 Dec 26 - 27 Dec 26', format: 'Stableford • Matchplay', cupStage: 'Cup: Round 7 (Group Stage)', status: 'upcoming', winner: '' },
-      { week: 10, name: 'Winter Sweep #10', date: '02 Jan 27 - 03 Jan 27', format: 'Stableford • Matchplay', cupStage: 'Cup: Round 8 (Group Stage)', status: 'upcoming', winner: '' },
-      { week: 11, name: 'Winter Sweep #11', date: '09 Jan 27 - 10 Jan 27', format: 'Stableford • Matchplay', cupStage: 'Cup: Round 9 (Group Stage)', status: 'upcoming', winner: '' },
-      { week: 12, name: 'Winter Sweep #12', date: '16 Jan 27 - 17 Jan 27', format: 'Stableford • Matchplay', cupStage: 'Cup: Round of 16', status: 'upcoming', winner: '' },
-      { week: 13, name: 'Winter Sweep #13', date: '23 Jan 27 - 24 Jan 27', format: 'Stableford • Matchplay', cupStage: 'Cup: Quarter-Finals', status: 'upcoming', winner: '' },
-      { week: 14, name: 'Winter Sweep #14', date: '30 Jan 27 - 31 Jan 27', format: 'Stableford • Matchplay', cupStage: 'Cup: Semi-Finals', status: 'upcoming', winner: '' },
-      { week: 15, name: 'Winter Sweep #15', date: '06 Feb 27 - 07 Feb 27', format: 'Stableford • Matchplay', cupStage: 'Cup: Final', status: 'upcoming', winner: '' },
-      { week: 16, name: 'Winter Sweep #16', date: '13 Feb 27 - 14 Feb 27', format: 'Stableford', status: 'upcoming', winner: '' },
-      { week: 17, name: 'Winter Sweep #17', date: '20 Feb 27 - 21 Feb 27', format: 'Stableford', status: 'upcoming', winner: '' },
-      { week: 18, name: 'Winter Sweep #18', date: '27 Feb 27 - 28 Feb 27', format: 'Stableford', status: 'upcoming', winner: '' },
-      { week: 19, name: 'Winter Sweep #19', date: '06 Mar 27 - 07 Mar 27', format: 'Stableford', status: 'upcoming', winner: '' },
-      { week: 20, name: 'Winter Sweep #20', date: '13 Mar 27 - 14 Mar 27', format: 'Stableford', status: 'upcoming', winner: '' }
+      { week: 1, season: 'winter', day: 'Weekend', name: 'Winter Sweep #1', date: '31 Oct 26 - 01 Nov 26', format: 'Stableford', status: 'completed', winner: '' },
+      { week: 2, season: 'winter', day: 'Weekend', name: 'Winter Sweep #2', date: '07 Nov 26 - 08 Nov 26', format: 'Stableford', status: 'completed', winner: '' },
+      { week: 3, season: 'winter', day: 'Weekend', name: 'Winter Sweep #3', date: '14 Nov 26 - 15 Nov 26', format: 'Stableford • Matchplay', cupStage: 'Cup Group Stage 1', status: 'upcoming', winner: '' },
+      { week: 4, season: 'winter', day: 'Weekend', name: 'Winter Sweep #4', date: '21 Nov 26 - 22 Nov 26', format: 'Stableford • Matchplay', cupStage: 'Cup Group Stage 2', status: 'upcoming', winner: '' },
+      { week: 5, season: 'winter', day: 'Weekend', name: 'Winter Sweep #5', date: '28 Nov 26 - 29 Nov 26', format: 'Stableford • Matchplay', cupStage: 'Cup Group Stage 3', status: 'upcoming', winner: '' },
+      { week: 6, season: 'winter', day: 'Weekend', name: 'Winter Sweep #6', date: '05 Dec 26 - 06 Dec 26', format: 'Stableford • Matchplay', cupStage: 'Cup Group Stage 4', status: 'upcoming', winner: '' },
+      { week: 7, season: 'winter', day: 'Weekend', name: 'Winter Sweep #7', date: '12 Dec 26 - 13 Dec 26', format: 'Stableford • Matchplay', cupStage: 'Cup Group Stage 5', status: 'upcoming', winner: '' },
+      { week: 8, season: 'winter', day: 'Weekend', name: 'Winter Sweep #8', date: '19 Dec 26 - 20 Dec 26', format: 'Stableford • Matchplay', cupStage: 'Cup Group Stage 6', status: 'upcoming', winner: '' },
+      { week: 9, season: 'winter', day: 'Weekend', name: 'Winter Sweep #9', date: '26 Dec 26 - 27 Dec 26', format: 'Stableford • Matchplay', cupStage: 'Cup Group Stage 7', status: 'upcoming', winner: '' },
+      { week: 10, season: 'winter', day: 'Weekend', name: 'Winter Sweep #10', date: '02 Jan 27 - 03 Jan 27', format: 'Stableford • Matchplay', cupStage: 'Cup Group Stage 8', status: 'upcoming', winner: '' },
+      { week: 11, season: 'winter', day: 'Weekend', name: 'Winter Sweep #11', date: '09 Jan 27 - 10 Jan 27', format: 'Stableford • Matchplay', cupStage: 'Cup Group Stage 9', status: 'upcoming', winner: '' },
+      { week: 12, season: 'winter', day: 'Weekend', name: 'Winter Sweep #12', date: '16 Jan 27 - 17 Jan 27', format: 'Stableford • Matchplay', cupStage: 'Cup: Round of 16', status: 'upcoming', winner: '' },
+      { week: 13, season: 'winter', day: 'Weekend', name: 'Winter Sweep #13', date: '23 Jan 27 - 24 Jan 27', format: 'Stableford • Matchplay', cupStage: 'Cup: Quarter-Finals', status: 'upcoming', winner: '' },
+      { week: 14, season: 'winter', day: 'Weekend', name: 'Winter Sweep #14', date: '30 Jan 27 - 31 Jan 27', format: 'Stableford • Matchplay', cupStage: 'Cup: Semi-Finals', status: 'upcoming', winner: '' },
+      { week: 15, season: 'winter', day: 'Weekend', name: 'Winter Sweep #15', date: '06 Feb 27 - 07 Feb 27', format: 'Stableford • Matchplay', cupStage: 'Cup: Final', status: 'upcoming', winner: '' },
+      { week: 16, season: 'winter', day: 'Weekend', name: 'Winter Sweep #16', date: '13 Feb 27 - 14 Feb 27', format: 'Stableford', status: 'upcoming', winner: '' },
+      { week: 17, season: 'winter', day: 'Weekend', name: 'Winter Sweep #17', date: '20 Feb 27 - 21 Feb 27', format: 'Stableford', status: 'upcoming', winner: '' },
+      { week: 18, season: 'winter', day: 'Weekend', name: 'Winter Sweep #18', date: '27 Feb 27 - 28 Feb 27', format: 'Stableford', status: 'upcoming', winner: '' },
+      { week: 19, season: 'winter', day: 'Weekend', name: 'Winter Sweep #19', date: '06 Mar 27 - 07 Mar 27', format: 'Stableford', status: 'upcoming', winner: '' },
+      { week: 20, season: 'winter', day: 'Weekend', name: 'Winter Sweep #20', date: '13 Mar 27 - 14 Mar 27', format: 'Stableford', status: 'upcoming', winner: '' }
     ]
   };
+
+  function getFormatBadgeClass(format) {
+    if (!format) return 'format-stableford';
+    const f = format.toLowerCase();
+    if (f.includes('stableford')) return 'format-stableford';
+    if (f.includes('matchplay') || f.includes('match')) return 'format-matchplay';
+    if (f.includes('strokeplay') || f.includes('stroke') || f.includes('medal')) return 'format-strokeplay';
+    if (f.includes('scratch') || f.includes('gross')) return 'format-scratch';
+    if (f.includes('eclectic')) return 'format-eclectic';
+    return 'format-default';
+  }
 
   // Default Navigation Tabs Visibility, Mobile Display, and Ordering configuration
   const DEFAULT_TABS_CONFIG = {
@@ -630,7 +640,7 @@
       "hideLastManStatusDropdown": false
     },
     "tab-weekly": { "name": "STABLEFORD", "icon": "📅", "order": 1, "hideDesktop": false, "hideMobile": false, "infoText": "Individual Stableford • countback for ties{/} • {sweep_entrants} this week • Sweep Pot: {sweep_pot}{/} • 1st: {sweep_1st_pize} • 2nd: {sweep_2nd_pize} • 3rd: {sweep_3rd_pize}" },
-    "tab-leaderboard": { "name": "LEAGUE", "icon": "🏆", "order": 2, "hideDesktop": false, "hideMobile": false, "infoText": "Winter League • Best 10 Stableford Scores Count{/} • Handicaps shown are new handicaps for next week" },
+    "tab-leaderboard": { "name": "LEAGUE", "icon": "🏆", "order": 2, "hideDesktop": false, "hideMobile": false, "infoText": "BEST 10 STABLEFORD SCORES{/} • HIGHEST SCORE TIE-BREAKS{/} • {league_players_active_week} PLAYED WEEK {active_week_number} • NEW HANDICAPS SHOW" },
     "tab-magic2s": { "name": "MAGIC 2'S", "icon": "🪄", "order": 3, "hideDesktop": false, "hideMobile": false, "infoText": "Score a gross 2 on randomly selected par 3s{/} • a 2 on any par 4/5 also qualifies Prize roll over{/} • Open to league members only{/} • Weekly Prize Pot: {twos_pot}" },
     "tab-lastman": { "name": "LAST MAN STANDING", "icon": "⚔️", "order": 4, "hideDesktop": false, "hideMobile": false, "infoText": "Score 1 point on hole {active_hole} to proceed{/} • {alive_count} of {total_count} Players Still Standing after week {active_hole}{/} • Next hole is {next_hole}" },
     "tab-eclectic": { "name": "ECLECTIC", "icon": "🎯", "order": 5, "hideDesktop": false, "hideMobile": true, "infoText": "Best Stableford score on each hole accumulated across all rounds" },
@@ -1011,6 +1021,7 @@
     state.eclecticConfig = dataset.eclecticConfig || state.eclecticConfig || DEFAULT_ECLECTIC_CONFIG;
     state.bingoConfig = dataset.bingoConfig || state.bingoConfig || DEFAULT_BINGO_CONFIG;
     state.fixturesConfig = dataset.fixturesConfig || state.fixturesConfig || DEFAULT_FIXTURES_CONFIG;
+    state.competitionsConfig = dataset.competitionsConfig || state.competitionsConfig || null;
     state.latestWeek = state.weeksData.length;
     state.selectedWeek = state.latestWeek;
     state.leaderboardWeek = state.latestWeek;
@@ -1598,18 +1609,158 @@
     return 'score-hm-low';
   }
 
+  function updateLeaderboardScoreModeUI() {
+    const chk = document.getElementById('leaderboard-score-mode');
+    const txt = document.getElementById('leaderboard-score-mode-text');
+    const lbl = document.getElementById('lbl-leaderboard-score-mode');
+
+    if (state.leaderboardScoreMode === 'gross') {
+      if (chk) { chk.checked = true; chk.indeterminate = false; }
+      if (txt) txt.textContent = '🏌️ Gross';
+      if (lbl) lbl.title = 'Showing best 10 gross scores (Click for Nett)';
+    } else if (state.leaderboardScoreMode === 'nett') {
+      if (chk) { chk.checked = false; chk.indeterminate = true; }
+      if (txt) txt.textContent = '🎯 Nett';
+      if (lbl) lbl.title = 'Showing best 10 nett scores (Click for Par 3)';
+    } else if (state.leaderboardScoreMode === 'par3') {
+      if (chk) { chk.checked = false; chk.indeterminate = true; }
+      if (txt) txt.textContent = '⛳ Par 3';
+      if (lbl) lbl.title = 'Showing best 10 Par 3 Stableford scores (Click for Stableford)';
+    } else {
+      state.leaderboardScoreMode = 'points';
+      if (chk) { chk.checked = false; chk.indeterminate = false; }
+      if (txt) txt.textContent = '⭐ Stableford';
+      if (lbl) lbl.title = 'Showing best 10 Stableford scores (Click for Gross)';
+    }
+  }
+
+  function cycleLeaderboardScoreMode() {
+    if (state.leaderboardScoreMode === 'points') {
+      state.leaderboardScoreMode = 'gross';
+    } else if (state.leaderboardScoreMode === 'gross') {
+      state.leaderboardScoreMode = 'nett';
+    } else if (state.leaderboardScoreMode === 'nett') {
+      state.leaderboardScoreMode = 'par3';
+    } else {
+      state.leaderboardScoreMode = 'points';
+    }
+    state.leaderboardSortCol = 'total';
+    state.leaderboardSortDir = (state.leaderboardScoreMode === 'gross' || state.leaderboardScoreMode === 'nett') ? 'asc' : 'desc';
+    updateLeaderboardScoreModeUI();
+    renderLeaderboardView();
+  }
+
+  function getLeaderboardChipHeatmapClass(val, mode) {
+    if (typeof val !== 'number' || isNaN(val)) return 'score-empty';
+    if (mode === 'par3') {
+      if (val >= 15) return 'score-hm-40';
+      if (val >= 14) return 'score-hm-37';
+      if (val >= 13) return 'score-hm-34';
+      if (val >= 12) return 'score-hm-31';
+      if (val >= 11) return 'score-hm-28';
+      if (val === 10) return 'score-hm-27';
+      if (val >= 9) return 'score-hm-24';
+      return 'score-hm-low';
+    }
+    if (mode === 'gross' || mode === 'nett') {
+      const coursePar = (state.course && state.course.par) ? Number(state.course.par) : 67;
+      const diff = val - coursePar;
+      if (diff <= -2) return 'score-hm-40';
+      if (diff <= 0) return 'score-hm-37';
+      if (diff <= 3) return 'score-hm-34';
+      if (diff <= 6) return 'score-hm-31';
+      if (diff <= 9) return 'score-hm-28';
+      if (diff <= 12) return 'score-hm-27';
+      if (diff <= 16) return 'score-hm-24';
+      return 'score-hm-low';
+    }
+    return getScoreHeatmapClass(val);
+  }
+
+  function getLeaderboardModeMetrics(p, member, asOfWeek, mode) {
+    if (mode === 'points') {
+      return {
+        best10: p.best10,
+        total: p.total,
+        avgScore: p.avgScore,
+        allSum: p.allPointsSum,
+        countingAvg: p.countingAvg,
+        roundsCount: p.rounds
+      };
+    }
+
+    const scores = [];
+    if (member && member.weeklyRounds) {
+      member.weeklyRounds.forEach((r, w) => {
+        if (w > asOfWeek || !r) return;
+        if (mode === 'gross' || mode === 'nett') {
+          const valid = r.grossScores && r.grossScores.length >= 18 && !r.grossScores.some(g => !g || g <= 0);
+          if (!valid) return;
+          const val = mode === 'gross' ? r.grossTotal : (r.grossTotal - (r.playingHcap || 0));
+          scores.push({ weekNum: w, points: val });
+        } else if (mode === 'par3') {
+          if (!r.holePoints || r.holePoints.length < 18) return;
+          let sum = 0;
+          for (let h = 0; h < 18; h++) {
+            const hole = (state.course && state.course.holes) ? state.course.holes[h] : null;
+            if (hole && Number(hole.par) === 3) {
+              sum += Number(r.holePoints[h]) || 0;
+            }
+          }
+          scores.push({ weekNum: w, points: sum });
+        }
+      });
+    }
+
+    const isLowBest = (mode === 'gross' || mode === 'nett');
+    scores.sort((a, b) => (isLowBest ? (a.points - b.points) : (b.points - a.points)) || (a.weekNum - b.weekNum));
+    const best10 = scores.slice(0, 10);
+    const roundsCount = scores.length;
+    const total = roundsCount > 0 ? best10.reduce((sum, s) => sum + s.points, 0) : null;
+    const allSum = scores.reduce((sum, s) => sum + s.points, 0);
+    const avgScore = roundsCount > 0 ? (allSum / roundsCount).toFixed(1) : '-';
+    const countingAvg = (roundsCount > 0 && total !== null && best10.length > 0)
+      ? (total / best10.length).toFixed(1)
+      : '-';
+
+    return { best10, total, avgScore, allSum, countingAvg, roundsCount };
+  }
+
   /**
    * View 1: Main Season Leaderboard Renderer
    * Computes standings as of the active state.leaderboardWeek
    */
   function renderLeaderboardView() {
+    updateLeaderboardScoreModeUI();
     const asOfWeek = state.leaderboardWeek || state.latestWeek;
+    const mode = state.leaderboardScoreMode || 'points';
     const list = getPreparedLeaderboard(asOfWeek);
     const query = (elements.leaderboardSearch ? elements.leaderboardSearch.value : '').trim().toLowerCase();
+
+    // Update total column header label for active mode
+    const totalTh = document.querySelector('#leaderboard-table th.total-score-col');
+    if (totalTh) {
+      const full = totalTh.querySelector('.th-full');
+      const short = totalTh.querySelector('.th-short');
+      const labels = {
+        points: ['TOT', 'TOT', 'Click to sort by Total Stableford Score'],
+        gross: ['GROSS', 'GROSS', 'Click to sort by Best 10 Gross Total'],
+        nett: ['NETT', 'NETT', 'Click to sort by Best 10 Nett Total'],
+        par3: ['PAR 3', 'PAR 3', 'Click to sort by Best 10 Par 3 Stableford Total']
+      };
+      const [lblFull, lblShort, title] = labels[mode] || labels.points;
+      if (full) full.textContent = lblFull;
+      if (short) short.textContent = lblShort;
+      totalTh.title = title;
+    }
 
     let filtered = query
       ? list.filter(p => p.name.toLowerCase().includes(query))
       : list.slice();
+
+    filtered.forEach(p => {
+      p._modeMetrics = getLeaderboardModeMetrics(p, state.processedMembers.get(p.memberId), asOfWeek, mode);
+    });
 
     // Apply interactive column sort if user has clicked a sortable header
     if (state.leaderboardSortCol) {
@@ -1631,16 +1782,23 @@
         } else if (col === 'round') {
           diff = isDesc ? (b.rounds - a.rounds) : (a.rounds - b.rounds);
         } else if (col === 'total') {
-          const aTot = a.rounds > 0 ? (a.total ?? 0) : -999999;
-          const bTot = b.rounds > 0 ? (b.total ?? 0) : -999999;
-          if (a.rounds === 0 && b.rounds > 0) return 1;
-          if (a.rounds > 0 && b.rounds === 0) return -1;
+          const aTot = a._modeMetrics.total;
+          const bTot = b._modeMetrics.total;
+          if (aTot === null && bTot === null) return a.numericRank - b.numericRank;
+          if (aTot === null) return 1;
+          if (bTot === null) return -1;
+          if (mode === 'gross' || mode === 'nett') {
+            const aCnt = a._modeMetrics.best10.length;
+            const bCnt = b._modeMetrics.best10.length;
+            if (aCnt !== bCnt) return isDesc ? (aCnt - bCnt) : (bCnt - aCnt);
+          }
           diff = isDesc ? (bTot - aTot) : (aTot - bTot);
         } else if (col === 'avg') {
-          const aAvg = (a.rounds > 0 && a.avgScore !== '-') ? parseFloat(a.avgScore) : -999999;
-          const bAvg = (b.rounds > 0 && b.avgScore !== '-') ? parseFloat(b.avgScore) : -999999;
-          if (a.rounds === 0 && b.rounds > 0) return 1;
-          if (a.rounds > 0 && b.rounds === 0) return -1;
+          const aAvg = a._modeMetrics.avgScore !== '-' ? parseFloat(a._modeMetrics.avgScore) : null;
+          const bAvg = b._modeMetrics.avgScore !== '-' ? parseFloat(b._modeMetrics.avgScore) : null;
+          if (aAvg === null && bAvg === null) return a.numericRank - b.numericRank;
+          if (aAvg === null) return 1;
+          if (bAvg === null) return -1;
           diff = isDesc ? (bAvg - aAvg) : (aAvg - bAvg);
         } else if (col === 'money') {
           const aMoney = a.totalMoneyWon || 0;
@@ -1689,11 +1847,14 @@
     }
 
     // Render Table Rows
+    const maxSeasonWeeks = (state.fixturesConfig && (state.fixturesConfig.totalWeeks || (state.fixturesConfig.fixtures && state.fixturesConfig.fixtures.length))) || 20;
+    const isLastWeek = asOfWeek >= maxSeasonWeeks;
+
     elements.leaderboardTbody.innerHTML = '';
     if (filtered.length === 0) {
       elements.leaderboardTbody.innerHTML = `
         <tr>
-          <td colspan="18" class="empty-state">No matching league participants found.</td>
+          <td colspan="17" class="empty-state">No matching league participants found.</td>
         </tr>
       `;
       return;
@@ -1703,9 +1864,11 @@
       const tr = document.createElement('tr');
 
       let rankClass = '';
-      if (p.numericRank === 1) rankClass = 'rank-top-1';
-      else if (p.numericRank === 2) rankClass = 'rank-top-2';
-      else if (p.numericRank === 3) rankClass = 'rank-top-3';
+      if (isLastWeek) {
+        if (p.numericRank === 1) rankClass = 'rank-top-1';
+        else if (p.numericRank === 2) rankClass = 'rank-top-2';
+        else if (p.numericRank === 3) rankClass = 'rank-top-3';
+      }
 
       let rankTitle = `Position: ${p.pos}`;
       let rankChangeHtml = '';
@@ -1734,45 +1897,36 @@
             ? `<span class="increase-val">+${p.totalCuts.toFixed(1)}</span>`
             : `<span class="no-cut">0.0</span>`);
 
+      const m = p._modeMetrics;
+      const unitLabel = mode === 'points' ? 'pts' : (mode === 'par3' ? 'Par 3 pts' : (mode === 'gross' ? 'gross' : 'nett'));
+
       // 10 counting scores (rendered as color-coded heatmap chips)
       let scoresHtml = '';
       for (let k = 0; k < 10; k++) {
-        const s = p.best10[k];
+        const s = m.best10[k];
         if (s !== undefined) {
-          const hmClass = getScoreHeatmapClass(s.points);
-          scoresHtml += `<td class="text-center score-col"><span class="score-chip ${hmClass}" title="Week ${s.weekNum}: ${s.points} pts">${s.points}</span></td>`;
+          const hmClass = getLeaderboardChipHeatmapClass(s.points, mode);
+          scoresHtml += `<td class="text-center score-col"><span class="score-chip ${hmClass}" title="Week ${s.weekNum}: ${s.points} ${unitLabel}">${s.points}</span></td>`;
         } else {
           scoresHtml += `<td class="text-center score-col"><span class="score-chip score-empty">-</span></td>`;
         }
       }
 
-      const avgTip = p.rounds > 0
-        ? `Season Average: ${p.avgScore} pts (${p.allPointsSum} total points / ${p.rounds} round${p.rounds > 1 ? 's' : ''} played) • Best 10 Avg: ${p.countingAvg} pts`
-        : 'No rounds played';
+      const avgTip = m.roundsCount > 0
+        ? `Season Average (${unitLabel}): ${m.avgScore} (${m.allSum} total / ${m.roundsCount} round${m.roundsCount > 1 ? 's' : ''}) • Best 10 Avg: ${m.countingAvg}`
+        : 'No qualifying rounds played';
 
       const moneyTip = p.totalMoneyWon > 0
         ? `Combined Winnings: £${p.totalMoneyWon.toFixed(2)} (Weekend Sweep: £${p.sweepMoney.toFixed(2)} • Magic 2s: £${p.magic2sMoney.toFixed(2)})`
         : 'No prize winnings';
 
-      const avgDisplay = p.avgScore !== '-'
-        ? `<strong style="font-variant-numeric: tabular-nums;">${p.avgScore}</strong>`
+      const avgDisplay = m.avgScore !== '-'
+        ? `<strong style="font-variant-numeric: tabular-nums;">${m.avgScore}</strong>`
         : `<span style="color: var(--text-light);">-</span>`;
 
       const moneyDisplay = p.totalMoneyWon > 0
         ? `<strong style="color: #166534; font-variant-numeric: tabular-nums;">£${p.totalMoneyWon.toFixed(2)}</strong>`
         : `<span style="color: var(--text-light);">-</span>`;
-
-      // Hi/Lo score computation for mobile column: Best score / 10th best score (e.g. 40/30)
-      let hiLoHtml = '-';
-      let hiLoTip = 'No rounds played';
-      if (p.best10 && p.best10.length > 0) {
-        const hi = p.best10[0].points;
-        const lo = p.best10.length >= 10 ? p.best10[9].points : '-';
-        hiLoHtml = `<strong style="font-variant-numeric: tabular-nums;">${hi}</strong><span style="opacity: 0.5; margin: 0 1px;">/</span><strong style="font-variant-numeric: tabular-nums;">${lo}</strong>`;
-        hiLoTip = p.best10.length >= 10
-          ? `Best Score: ${hi} pts • 10th Best Score (Floor): ${lo} pts`
-          : `Best Score: ${hi} pts • (${p.best10.length}/10 counting rounds played)`;
-      }
 
       tr.className = 'clickable-row';
       tr.title = `${rankTitle} • Click to view counting scores & scoring breakdown`;
@@ -1783,9 +1937,8 @@
         <td class="text-center rounds-col">${p.rounds}</td>
         <td class="text-center avg-col col-desktop-only" title="${escapeHtml(avgTip)}">${avgDisplay}</td>
         <td class="text-center money-col col-desktop-only" title="${escapeHtml(moneyTip)}">${moneyDisplay}</td>
-        <td class="text-center total-score-cell">${p.total !== null ? p.total : '-'}</td>
+        <td class="text-center total-score-cell">${m.total !== null ? m.total : '-'}</td>
         ${scoresHtml}
-        <td class="text-center hilo-col hilo-cell col-mobile-only" title="${escapeHtml(hiLoTip)}">${hiLoHtml}</td>
       `;
 
       tr.addEventListener('click', () => {
@@ -1844,18 +1997,18 @@
     if (state.weeklyLeagueFilter === 'league') {
       chk.checked = true;
       chk.indeterminate = false;
-      if (txt) txt.textContent = 'League Only';
-      if (lbl) lbl.title = 'Showing league members only (Click for Non-League Only)';
+      if (txt) txt.textContent = '🏆 League Only';
+      if (lbl) lbl.title = 'Showing league members only (Click for Non League)';
     } else if (state.weeklyLeagueFilter === 'non-league') {
       chk.checked = false;
       chk.indeterminate = true;
-      if (txt) txt.textContent = 'Non-League Only';
+      if (txt) txt.textContent = '👤 Non League';
       if (lbl) lbl.title = 'Showing non-league players only (Click to show All Players)';
     } else {
       state.weeklyLeagueFilter = 'all';
       chk.checked = false;
       chk.indeterminate = false;
-      if (txt) txt.textContent = 'All Players';
+      if (txt) txt.textContent = '👥 All Players';
       if (lbl) lbl.title = 'Showing all players (Click for League Only)';
     }
   }
@@ -1872,29 +2025,117 @@
     renderWeeklyView();
   }
 
+  function updateWeeklyScoreModeUI() {
+    const chk = elements.weeklyShowGross;
+    const txt = document.getElementById('weekly-score-mode-text');
+    const lbl = document.getElementById('lbl-weekly-score-mode');
+    if (!chk) return;
+
+    if (state.weeklyScoreMode === 'gross') {
+      chk.checked = true;
+      chk.indeterminate = false;
+      if (txt) txt.textContent = '🏌️ Gross';
+      if (lbl) lbl.title = 'Showing gross scores (Click for Nett)';
+    } else if (state.weeklyScoreMode === 'nett') {
+      chk.checked = false;
+      chk.indeterminate = true;
+      if (txt) txt.textContent = '🎯 Nett';
+      if (lbl) lbl.title = 'Showing nett scores (Click for Par 3)';
+    } else if (state.weeklyScoreMode === 'par3') {
+      chk.checked = false;
+      chk.indeterminate = true;
+      if (txt) txt.textContent = '⛳ Par 3';
+      if (lbl) lbl.title = 'Showing Par 3 Stableford points (Click for Stableford)';
+    } else {
+      state.weeklyScoreMode = 'points';
+      chk.checked = false;
+      chk.indeterminate = false;
+      if (txt) txt.textContent = '⭐ Stableford';
+      if (lbl) lbl.title = 'Showing Stableford points (Click for Gross)';
+    }
+  }
+
+  function cycleWeeklyScoreMode() {
+    if (state.weeklyScoreMode === 'points') {
+      state.weeklyScoreMode = 'gross';
+    } else if (state.weeklyScoreMode === 'gross') {
+      state.weeklyScoreMode = 'nett';
+    } else if (state.weeklyScoreMode === 'nett') {
+      state.weeklyScoreMode = 'par3';
+    } else {
+      state.weeklyScoreMode = 'points';
+    }
+    state.weeklySortCol = 'total';
+    state.weeklySortDir = (state.weeklyScoreMode === 'gross' || state.weeklyScoreMode === 'nett') ? 'asc' : 'desc';
+    updateWeeklyScoreModeUI();
+    renderWeeklyView();
+  }
+
   /**
    * View 2: Weekly Competition Renderer
    */
   function renderWeeklyView() {
     updateWeeklyNavButtons();
     updateWeeklyLeagueFilterUI();
+    updateWeeklyScoreModeUI();
 
     const weekNum = parseInt(state.selectedWeek, 10);
     const results = state.weeklyResults.get(weekNum) || [];
     const query = (elements.weeklySearch.value || '').trim().toLowerCase();
-    const showGross = elements.weeklyShowGross ? elements.weeklyShowGross.checked : false;
+    const mode = state.weeklyScoreMode || 'points';
 
-    // Toggle total column header text between Total and Gross
+    // Toggle total column header text between Total, Gross, and Nett
     const totalTh = document.querySelector('#weekly-table th.total-score-col');
     if (totalTh) {
-      if (showGross) {
-        totalTh.textContent = 'Gross';
-        totalTh.title = 'Total Gross score for 18 holes';
+      const totalLabel = totalTh.querySelector('.th-label');
+      const setTotalHeader = (label, title) => {
+        if (totalLabel) totalLabel.textContent = label;
+        else totalTh.textContent = label;
+        totalTh.title = title;
+      };
+      if (mode === 'gross') {
+        setTotalHeader('GROSS', 'Total Gross score for 18 holes');
+      } else if (mode === 'nett') {
+        setTotalHeader('NETT', 'Total Nett score for 18 holes (Gross - Playing Handicap)');
+      } else if (mode === 'par3') {
+        setTotalHeader('PAR 3', 'Total Stableford points on Par 3 holes');
       } else {
-        totalTh.textContent = 'Total';
-        totalTh.title = 'Total Stableford points';
+        setTotalHeader('TOT', 'Total Stableford points');
       }
     }
+
+    const isPar3Hole = (holeIdx) => {
+      const hole = (state.course && state.course.holes) ? state.course.holes[holeIdx] : null;
+      return hole && Number(hole.par) === 3;
+    };
+
+    const getPar3PointsTotal = (r) => {
+      if (!r.holePoints || r.holePoints.length < 18) return null;
+      let sum = 0;
+      for (let h = 0; h < 18; h++) {
+        if (isPar3Hole(h)) {
+          sum += Number(r.holePoints[h]) || 0;
+        }
+      }
+      return sum;
+    };
+
+    // Update hole column header titles & Par 3 dimming
+    const holeThs = document.querySelectorAll('#weekly-table th.hole-col');
+    holeThs.forEach((th, idx) => {
+      const hNum = idx + 1;
+      const par3 = isPar3Hole(idx);
+      th.classList.toggle('hole-dimmed', mode === 'par3' && !par3);
+      if (mode === 'gross') {
+        th.title = `Hole ${hNum} gross score`;
+      } else if (mode === 'nett') {
+        th.title = `Hole ${hNum} nett score`;
+      } else if (mode === 'par3') {
+        th.title = par3 ? `Hole ${hNum} (Par 3) points` : `Hole ${hNum} (not Par 3)`;
+      } else {
+        th.title = `Hole ${hNum} points`;
+      }
+    });
 
     // Subtitle indicator from tabs.json configuration
     if (elements.weeklySubtitle) {
@@ -1911,11 +2152,83 @@
       filtered = filtered.filter(r => r.name.toLowerCase().includes(query));
     }
 
+    const getWeeklyCutDetails = (r) => {
+      const weeklyPerfCut = typeof r.cut === 'number' ? r.cut : 0;
+      let adHocCut = 0;
+      if (typeof getAdHocCutForPlayer === 'function' && r.memberId) {
+        const adHocThisWk = getAdHocCutForPlayer(r.memberId, weekNum);
+        const adHocNextWk = getAdHocCutForPlayer(r.memberId, weekNum + 1);
+        adHocCut = round1(adHocNextWk - adHocThisWk);
+      } else if (r.adHocCut !== undefined && r.adHocCut !== null) {
+        adHocCut = r.adHocCut;
+      }
+      return {
+        weeklyPerfCut,
+        adHocCut,
+        combinedCut: round1(weeklyPerfCut + adHocCut)
+      };
+    };
+
+    const getWeeklyTotalSortVal = (r) => {
+      if (mode === 'gross' || mode === 'nett') {
+        const hasIncomplete = !r.grossScores || r.grossScores.length < 18 || r.grossScores.some(g => !g || g <= 0);
+        if (hasIncomplete) return null;
+        return mode === 'gross' ? r.grossTotal : (r.grossTotal - (r.playingHcap || 0));
+      }
+      if (mode === 'par3') {
+        return getPar3PointsTotal(r);
+      }
+      return (r.stablefordTotal !== undefined && r.stablefordTotal !== null) ? r.stablefordTotal : null;
+    };
+
+    // Sort filtered weekly results if a column sort is active
+    if (state.weeklySortCol) {
+      const col = state.weeklySortCol;
+      const dir = state.weeklySortDir === 'asc' ? 1 : -1;
+
+      filtered = [...filtered].sort((a, b) => {
+        if (col === 'pos') {
+          const rankA = a.numericRank || 99999;
+          const rankB = b.numericRank || 99999;
+          if (rankA !== rankB) return (rankA - rankB) * dir;
+          return a.name.localeCompare(b.name);
+        }
+        if (col === 'total') {
+          const valA = getWeeklyTotalSortVal(a);
+          const valB = getWeeklyTotalSortVal(b);
+          if (valA === null && valB === null) return (a.numericRank || 99999) - (b.numericRank || 99999);
+          if (valA === null) return 1;
+          if (valB === null) return -1;
+          if (valA !== valB) return (valA - valB) * dir;
+          return (a.numericRank || 99999) - (b.numericRank || 99999);
+        }
+        if (col === 'cut') {
+          const cutA = getWeeklyCutDetails(a).combinedCut;
+          const cutB = getWeeklyCutDetails(b).combinedCut;
+          if (cutA !== cutB) return (cutA - cutB) * dir;
+          return (a.numericRank || 99999) - (b.numericRank || 99999);
+        }
+        return 0;
+      });
+    }
+
+    // Update weekly sortable column header icons
+    document.querySelectorAll('#weekly-table th.sortable-th').forEach(th => {
+      const col = th.getAttribute('data-sort');
+      const icon = th.querySelector('.sort-icon');
+      th.classList.remove('sort-active');
+      if (icon) icon.textContent = '';
+      if (state.weeklySortCol === col) {
+        th.classList.add('sort-active');
+        if (icon) icon.textContent = state.weeklySortDir === 'desc' ? ' ▼' : ' ▲';
+      }
+    });
+
     elements.weeklyTbody.innerHTML = '';
     if (filtered.length === 0) {
       elements.weeklyTbody.innerHTML = `
         <tr>
-          <td colspan="23" class="empty-state">No scorecards found for this week.</td>
+          <td colspan="22" class="empty-state">No scorecards found for this week.</td>
         </tr>
       `;
       return;
@@ -1932,7 +2245,7 @@
       else if (r.numericRank === 3) rankClass = 'rank-top-3';
 
       let holeCellsHtml = '';
-      if (showGross) {
+      if (mode === 'gross') {
         if (r.grossScores && r.grossScores.length >= 18) {
           for (let h = 0; h < 18; h++) {
             const g = r.grossScores[h];
@@ -1945,41 +2258,74 @@
             holeCellsHtml += `<td class="text-center hole-col" style="color: var(--text-light);">-</td>`;
           }
         }
-      } else {
-        if (r.holePoints && r.holePoints.length >= 18) {
+      } else if (mode === 'nett') {
+        if (r.grossScores && r.grossScores.length >= 18) {
           for (let h = 0; h < 18; h++) {
-            const pt = r.holePoints[h] !== undefined ? r.holePoints[h] : '-';
+            const g = r.grossScores[h];
+            const strokes = (r.holeStrokes && r.holeStrokes[h] !== undefined) ? r.holeStrokes[h] : 0;
+            const holePar = (state.course && state.course.holes && state.course.holes[h]) ? state.course.holes[h].par : 4;
             const tip = buildHoleTooltip(r, h);
-            holeCellsHtml += `<td class="text-center hole-col" title="${escapeHtml(tip)}">${renderPointChip(pt)}</td>`;
+            if (g && g > 0) {
+              const nett = g - strokes;
+              holeCellsHtml += `<td class="text-center hole-col" title="${escapeHtml(tip)}">${renderGrossScoreChip(nett, holePar)}</td>`;
+            } else {
+              holeCellsHtml += `<td class="text-center hole-col" title="${escapeHtml(tip)}">${renderGrossScoreChip(0, holePar)}</td>`;
+            }
           }
         } else {
           for (let h = 0; h < 18; h++) {
             holeCellsHtml += `<td class="text-center hole-col" style="color: var(--text-light);">-</td>`;
           }
         }
+      } else {
+        const dimNonPar3 = mode === 'par3';
+        if (r.holePoints && r.holePoints.length >= 18) {
+          for (let h = 0; h < 18; h++) {
+            const pt = r.holePoints[h] !== undefined ? r.holePoints[h] : '-';
+            const tip = buildHoleTooltip(r, h);
+            const dimClass = (dimNonPar3 && !isPar3Hole(h)) ? ' hole-dimmed' : '';
+            holeCellsHtml += `<td class="text-center hole-col${dimClass}" title="${escapeHtml(tip)}">${renderPointChip(pt)}</td>`;
+          }
+        } else {
+          for (let h = 0; h < 18; h++) {
+            const dimClass = (dimNonPar3 && !isPar3Hole(h)) ? ' hole-dimmed' : '';
+            holeCellsHtml += `<td class="text-center hole-col${dimClass}" style="color: var(--text-light);">-</td>`;
+          }
+        }
       }
 
       let totalCellDisplay = r.stablefordTotal;
-      if (showGross) {
+      if (mode === 'gross') {
         const hasIncomplete = !r.grossScores || r.grossScores.length < 18 || r.grossScores.some(g => !g || g <= 0);
         totalCellDisplay = hasIncomplete ? 'NR' : r.grossTotal;
+      } else if (mode === 'nett') {
+        const hasIncomplete = !r.grossScores || r.grossScores.length < 18 || r.grossScores.some(g => !g || g <= 0);
+        totalCellDisplay = hasIncomplete ? 'NR' : (r.grossTotal - (r.playingHcap || 0));
+      } else if (mode === 'par3') {
+        const par3Total = getPar3PointsTotal(r);
+        totalCellDisplay = par3Total !== null ? par3Total : '-';
       }
 
       const prizeBadgeHtml = (r.prizeMoney && r.prizeMoney > 0)
         ? ` <span class="sweep-prize-badge" title="Weekend Sweep Prize: £${r.prizeMoney.toFixed(2)}">💰 £${r.prizeMoney.toFixed(2)}</span>`
         : '';
 
-      const cutDisplay = r.cut < 0
-        ? `<span class="cut-val">${r.cut.toFixed(1)}</span>`
+      const { weeklyPerfCut, adHocCut, combinedCut } = getWeeklyCutDetails(r);
+
+      const cutDisplay = combinedCut < 0
+        ? `<span class="cut-val">${combinedCut.toFixed(1)}</span>`
+        : '';
+
+      const mobileCutDisplay = combinedCut < 0
+        ? ` <span class="cut-val cut-val-mobile" title="Combined cut this week: ${combinedCut.toFixed(1)} (Cut: ${weeklyPerfCut.toFixed(1)}, Ad-hoc: ${adHocCut.toFixed(1)})">${combinedCut.toFixed(1)}</span>`
         : '';
 
       tr.innerHTML = `
         <td class="text-center"><span class="rank-badge ${rankClass}">${r.pos}</span></td>
-        <td class="sticky-col-name player-name-cell">${escapeHtml(r.name)} <span class="player-hci">${formatPlayerHci(r.enteringHCI, r.playingHcap)}</span></td>
+        <td class="sticky-col-name player-name-cell">${escapeHtml(r.name)} <span class="player-hci">${formatPlayerHci(r.enteringHCI, r.playingHcap)}</span>${mobileCutDisplay}</td>
         ${holeCellsHtml}
         <td class="text-center total-score-cell">${totalCellDisplay}</td>
-        <td class="text-center countback-col tiebreaker-val">(${r.b9}/${r.b6}/${r.b3})</td>
-        <td class="text-center">${cutDisplay}</td>
+        <td class="text-center cut-col">${cutDisplay}</td>
       `;
 
       tr.addEventListener('click', () => {
@@ -2041,8 +2387,8 @@
     let html = `
       <th class="text-center pos-col sortable-th" data-sort="pos" style="width: 4%;" title="Click to sort by Position (Low to High / High to Low)"><span class="th-full">Pos</span><span class="th-short">Pos</span><span class="sort-icon"></span></th>
       <th class="sticky-col-name player-name-col" style="width: 18%;"><span class="th-full">Player Name</span><span class="th-short">Player</span></th>
-      <th class="text-center rounds-col sortable-th" data-sort="rounds" style="width: 5%;" title="Click to sort by Rounds Played (High to Low / Low to High)"><span class="th-full">Rounds</span><span class="th-short">Rounds</span><span class="sort-icon"></span></th>
-      <th class="text-center total-score-col points-col sortable-th" data-sort="points" style="width: 5.5%;" title="Click to sort by Eclectic Total (High to Low / Low to High)"><span class="th-full">Total</span><span class="th-short">Tot</span><span class="sort-icon"></span></th>
+      <th class="text-center rounds-col sortable-th" data-sort="rounds" style="width: 5%;" title="Click to sort by Rounds Played (High to Low / Low to High)"><span class="th-full">PLD</span><span class="th-short">PLD</span><span class="sort-icon"></span></th>
+      <th class="text-center total-score-col points-col sortable-th" data-sort="points" style="width: 5.5%;" title="Click to sort by Eclectic Total (High to Low / Low to High)"><span class="th-full">TOT</span><span class="th-short">TOT</span><span class="sort-icon"></span></th>
     `;
 
     // 18 Holes
@@ -2739,8 +3085,18 @@
       ? coursePar3s
       : ((cfg && Array.isArray(cfg.par3Holes)) ? cfg.par3Holes : [1, 9, 12, 13, 17, 18]);
 
-    // Helper: Build the 6 Par 3 chips for an entry
+    // Helper: Build the 6 Par 3 chips (or full-width Bonus Par 4/5 banner) for an entry
     function buildPar3ChipsHtml(entry, drawnList) {
+      if (!entry.isRollover && Array.isArray(entry.qualifyingHoles)) {
+        const bonusHoles = entry.qualifyingHoles.filter(q => q.isBonus);
+        if (bonusHoles.length > 0) {
+          const banners = bonusHoles.map(q =>
+            `<span class="par3-bonus-banner" title="Hole ${q.hole} (Par ${q.par}): Gross 2 on Par ${q.par} (Bonus Magic 2!)">🔥${q.hole} (Par ${q.par})</span>`
+          );
+          return `<div class="par3-chips-wrapper">${banners.join('')}</div>`;
+        }
+      }
+
       const chips = [];
       const grossScores = (entry.roundResult && entry.roundResult.grossScores) ? entry.roundResult.grossScores : null;
 
@@ -2773,15 +3129,6 @@
           }
         }
       });
-
-      // Bonus Par 4 / Par 5 gross 2s
-      if (!entry.isRollover && entry.qualifyingHoles) {
-        entry.qualifyingHoles.forEach(q => {
-          if (q.isBonus) {
-            chips.push(`<span class="par3-chip magic2 bonus" title="Hole ${q.hole} (Par ${q.par}): Gross 2 on Par ${q.par} (Bonus Magic 2!)">${q.hole}</span>`);
-          }
-        });
-      }
 
       return `<div class="par3-chips-wrapper">${chips.join('')}</div>`;
     }
@@ -2929,7 +3276,7 @@
         tr.title = `Week ${entry.weekNum}: No Magic 2s scored. £${entry.rolloverAmount.toFixed(2)} rolled over to Week ${entry.nextWeek}.`;
 
         tr.innerHTML = `
-          <td class="text-center font-bold week-cell"><span class="badge-week" title="Week ${entry.weekNum}"><span class="th-full">Wk </span>${entry.weekNum}</span></td>
+          <td class="text-center font-bold week-cell"><span class="badge-week" title="Week ${entry.weekNum}">${entry.weekNum}</span></td>
           <td class="sticky-col-name player-name-cell"><span class="magic2s-no-winner-badge">No Winner</span></td>
           <td class="text-center magic2s-count-cell"><span class="badge-twos-zero">0</span></td>
           <td class="text-center magic2s-details-col"><span class="magic2s-rollover-details">£${entry.rolloverAmount.toFixed(2)} Rolled Over</span></td>
@@ -2957,7 +3304,7 @@
           : `<span class="player-name-magic">${escapeHtml(entry.name)}</span>`;
 
         tr.innerHTML = `
-          <td class="text-center font-bold week-cell"><span class="badge-week" title="Week ${entry.weekNum}"><span class="th-full">Wk </span>${entry.weekNum}</span></td>
+          <td class="text-center font-bold week-cell"><span class="badge-week" title="Week ${entry.weekNum}">${entry.weekNum}</span></td>
           <td class="sticky-col-name player-name-cell">${displayName} <span class="player-hci">${formatPlayerHci(entry.enteringHCI, entry.playingHandicap)}</span></td>
           <td class="text-center magic2s-count-cell">${magicBadge}</td>
           <td class="text-center magic2s-details-col">${buildPar3ChipsHtml(entry, entry.drawnHoles)}</td>
@@ -3093,7 +3440,7 @@
               <tr>
                 <th class="text-center week-col" style="width: 48px;">Week</th>
                 <th class="text-center hci-col" style="width: 48px;" title="Entering Handicap Index">HCI</th>
-                <th class="text-center cut-col" style="width: 48px;" title="Handicap adjustment earned this week">Cut</th>
+                <th class="text-center cut-col" style="width: 48px;" title="Handicap adjustment earned this week">CUT</th>
                 <th class="text-center strokes-col" style="width: 52px;" title="Playing handicap strokes"><span class="th-full">Strokes</span><span class="th-short">Hcap</span></th>
                 <th class="text-center hole-col" title="Hole 1 points">1</th>
                 <th class="text-center hole-col" title="Hole 2 points">2</th>
@@ -3113,8 +3460,8 @@
                 <th class="text-center hole-col" title="Hole 16 points">16</th>
                 <th class="text-center hole-col" title="Hole 17 points">17</th>
                 <th class="text-center hole-col" title="Hole 18 points">18</th>
-                <th class="text-center total-score-col" style="width: 52px;" title="Total Stableford points">Total</th>
-                <th class="text-center round-money-col" style="width: 65px;" title="Combined Weekly Sweep & Magic 2's Prize Money">Money</th>
+                <th class="text-center total-score-col" style="width: 52px;" title="Total Stableford points">TOT</th>
+                <th class="text-center round-money-col" style="width: 65px;" title="Combined Weekly Sweep & Magic 2's Prize Money">MONEY</th>
               </tr>
             </thead>
             <tbody class="player-rounds-tbody">
@@ -3502,6 +3849,11 @@
         }
       }
 
+      let countbackPillHtml = '';
+      if (round && round.b9 !== undefined && round.b6 !== undefined && round.b3 !== undefined) {
+        countbackPillHtml = `<span class="sc-pill" style="white-space: nowrap;" title="Countback: Back 9 / Back 6 / Back 3">Countback: <strong>${round.b9}/${round.b6}/${round.b3}</strong></span>`;
+      }
+
       handicapBadgesHtml = `
         <div class="scorecard-accordion-header" style="margin-bottom: 0.65rem;">
           <div class="sc-header-pills">
@@ -3509,6 +3861,7 @@
             ${adHocPillHtml}
             <span class="sc-pill ${cutPillClass}" style="white-space: nowrap;" title="Handicap adjustment / cut earned from this round">Cut: <strong>${cutDisplay}</strong></span>
             <span class="sc-pill sc-pill-highlight" style="white-space: nowrap;" title="Updated handicap index for next week">New HCI: <strong>${newHciDisplay}</strong></span>
+            ${countbackPillHtml}
             ${dayPillHtml}
           </div>
         </div>
@@ -3797,8 +4150,6 @@
     detailTd.innerHTML = buildEclecticAccordionHtml(player);
     detailTr.appendChild(detailTd);
     tr.after(detailTr);
-
-    attachScorecardAccordionHandlers(detailTd, player);
   }
 
   /**
@@ -3840,22 +4191,26 @@
     const inGross = p.inGross || grossIn.reduce((a, b) => a + (b !== null ? b : 0), 0);
     const totGross = p.totGross || (outGross + inGross);
 
-    const buildRow = (label, outArr, outTot, inArr, inTot, grandTot, isPoints = false) => {
+    const buildRow = (label, outArr, outTot, inArr, inTot, grandTot, isPoints = false, isGross = false) => {
       let html = `<td class="sc-label-col">${label}</td>`;
-      outArr.forEach(v => {
+      outArr.forEach((v, idx) => {
         let content;
         if (isPoints) {
           content = renderPointChip(v);
+        } else if (isGross) {
+          content = (v !== undefined && v !== null && v > 0) ? renderGrossScoreChip(v, holes[idx].par) : '-';
         } else {
           content = v !== undefined && v !== null && v > 0 ? v : (v === 0 ? '0' : '-');
         }
         html += `<td class="sc-hole-col">${content}</td>`;
       });
       html += `<td class="sc-subtot-col">${outTot}</td>`;
-      inArr.forEach(v => {
+      inArr.forEach((v, idx) => {
         let content;
         if (isPoints) {
           content = renderPointChip(v);
+        } else if (isGross) {
+          content = (v !== undefined && v !== null && v > 0) ? renderGrossScoreChip(v, holes[9 + idx].par) : '-';
         } else {
           content = v !== undefined && v !== null && v > 0 ? v : (v === 0 ? '0' : '-');
         }
@@ -3877,7 +4232,7 @@
       const pVal = bestHoles[h];
       const pointsDisplay = pVal !== null && pVal !== undefined ? renderPointChip(pVal) : '-';
       const gVal = bestGross[h];
-      const grossDisplay = gVal !== null && gVal !== undefined && gVal > 0 ? gVal : '-';
+      const grossDisplay = gVal !== null && gVal !== undefined && gVal > 0 ? renderGrossScoreChip(gVal, parVal) : '-';
 
       vRowsHtml += `
         <tr class="${nineClass}">
@@ -3885,7 +4240,7 @@
           <td>${parVal}</td>
           <td style="color: var(--text-muted);">${siVal}</td>
           <td>${pointsDisplay}</td>
-          <td><strong>${grossDisplay}</strong></td>
+          <td>${grossDisplay}</td>
         </tr>
       `;
 
@@ -3965,7 +4320,7 @@
               ${buildRow('Par', parsOut, outPars, parsIn, inPars, totPars)}
               ${buildRow('Stroke Index', sisOut, '-', sisIn, '-', '-')}
               ${buildRow('Best Points', ptsOut, outPts, ptsIn, inPts, totPts, true)}
-              ${buildRow('Best Gross', grossOut, outGross || '-', grossIn, inGross || '-', totGross || '-')}
+              ${buildRow('Best Gross', grossOut, outGross || '-', grossIn, inGross || '-', totGross || '-', false, true)}
             </tbody>
           </table>
         </div>
@@ -4063,7 +4418,7 @@
 
         return `
           <div class="${cardHitClass}" title="Hole ${h + 1} (Par ${par}, SI ${si}): ${scoreLabel} in Week ${entry.firstWeek}">
-            <div class="bingo-card-hole">H${h + 1} <span class="bingo-card-sub">P${par}</span></div>
+            <div class="bingo-card-hole">${h + 1}</div>
             <div class="${chipClass}">${displayVal}</div>
             <div class="bingo-card-meta">Wk ${entry.firstWeek}</div>
           </div>
@@ -4072,9 +4427,9 @@
         const targetDesc = isNetBirdie ? 'Net birdie' : `Par ${par}`;
         return `
           <div class="bingo-card-item bingo-card-miss" title="Hole ${h + 1} (Par ${par}, SI ${si}): Needs ${targetDesc}">
-            <div class="bingo-card-hole">H${h + 1} <span class="bingo-card-sub">P${par}</span></div>
+            <div class="bingo-card-hole">${h + 1}</div>
             <div class="bingo-miss">&nbsp;</div>
-            <div class="bingo-card-meta">≤${targetDesc}</div>
+            <div class="bingo-card-meta">&nbsp;</div>
           </div>
         `;
       }
@@ -4092,128 +4447,24 @@
 
     return `
       <div class="scorecard-accordion-box">
-        <div class="scorecard-accordion-header">
-          <div class="sc-header-top">
-            <span class="sc-header-name">${escapeHtml(p.name)} <span class="player-hci">${formatPlayerHci(p.currentHCI, p.playingStrokes)}</span></span>
-            <span class="sc-pill sc-pill-highlight"><strong>${completedCount} / 18 Holes</strong></span>
-          </div>
+        <div class="scorecard-accordion-header" style="justify-content: flex-end; padding-bottom: 0.35rem;">
           <div class="sc-header-pills">
-            <span class="sc-pill">${modeName}</span>
-            <span class="sc-pill">Remaining: <strong>${remCount}</strong></span>
             <span class="sc-pill">Rounds: <strong>${p.roundsPlayed}</strong></span>
-            <span class="sc-pill">Current HCI: <strong>${p.currentHCI.toFixed(1)}</strong></span>
           </div>
         </div>
         <div class="accordion-sub-section">
           <div class="bingo-nine-block">
-            <div class="bingo-nine-title"><span>Front 9</span> <span class="text-muted">(Holes 1–9)</span></div>
+            <div class="bingo-nine-title">Front 9</div>
             <div class="bingo-nine-grid">
               ${frontNineHtml}
             </div>
           </div>
           <div class="bingo-nine-block" style="margin-top: 0.65rem;">
-            <div class="bingo-nine-title"><span>Back 9</span> <span class="text-muted">(Holes 10–18)</span></div>
+            <div class="bingo-nine-title">Back 9</div>
             <div class="bingo-nine-grid">
               ${backNineHtml}
             </div>
           </div>
-        </div>
-        <div class="accordion-stats-bar" style="margin-top: 0.65rem;">
-          <div class="stat-item"><span class="stat-label">Completed:</span> <strong style="color: #166534;">${completedCount}</strong></div>
-          <div class="stat-item"><span class="stat-label">Remaining:</span> <strong style="color: ${remCount > 0 ? '#b91c1c' : '#166534'};">${remCount}</strong></div>
-          <div class="stat-item"><span class="stat-label">Current HCI:</span> <strong>${p.currentHCI.toFixed(1)}</strong></div>
-        </div>
-      </div>
-    `;
-  }
-
-  /**
-   * Handicap Tracker Accordion: History of Weekly Handicap Adjustments
-   */
-  function toggleHandicapAccordion(tr, member) {
-    const tbody = tr.parentElement;
-    const isOpen = tr.classList.contains('accordion-open');
-
-    if (tbody) {
-      tbody.querySelectorAll('.clickable-row.accordion-open').forEach(r => r.classList.remove('accordion-open'));
-      tbody.querySelectorAll('.accordion-detail-row').forEach(d => d.remove());
-    }
-
-    if (isOpen) return;
-
-    tr.classList.add('accordion-open');
-    const detailTr = document.createElement('tr');
-    detailTr.className = 'accordion-detail-row';
-    const detailTd = document.createElement('td');
-    detailTd.colSpan = tr.cells.length || 20;
-    detailTd.innerHTML = buildHandicapAccordionHtml(member);
-    detailTr.appendChild(detailTd);
-    tr.after(detailTr);
-  }
-
-  /**
-   * Builds the Handicap Tracker accordion showing chronological handicap movement
-   * 
-   * Features:
-   * - Shows starting HCI, cumulative adjustments, and current active HCI.
-   * - Grid of pills for every played week with Stableford points and exact cut/increase received.
-   * 
-   * @param {Object} m - Member object
-   * @returns {string} HTML string
-   */
-  function buildHandicapAccordionHtml(m) {
-    const currentHCI = round1(m.origHCI + m.cumulativeCuts);
-    let cutsLogHtml = '';
-    let playedCount = 0;
-
-    state.weeksData.forEach(w => {
-      const cut = m.weeklyCuts ? m.weeklyCuts.get(w.weekNum) : null;
-      const score = m.weeklyScores ? m.weeklyScores.get(w.weekNum) : null;
-      if (score !== null && score !== undefined) {
-        playedCount++;
-        let cutBadge = '<span class="no-cut-played">0.0</span>';
-        if (cut < 0) {
-          cutBadge = `<span class="cut-val">${cut.toFixed(1)}</span>`;
-        } else if (cut > 0) {
-          cutBadge = `<span class="increase-val">+${cut.toFixed(1)}</span>`;
-        }
-        cutsLogHtml += `
-          <div class="hc-week-pill">
-            <span class="hc-week-label">Week ${w.weekNum}</span>
-            <span class="hc-week-score">${score} pts</span>
-            <span class="hc-week-cut">${cutBadge}</span>
-          </div>
-        `;
-      }
-    });
-
-    if (!cutsLogHtml) {
-      cutsLogHtml = '<p class="text-muted" style="font-size: 0.85rem; margin: 0.25rem 0;">No rounds recorded yet for this member.</p>';
-    }
-
-    return `
-      <div class="scorecard-accordion-box">
-        <div class="scorecard-accordion-header">
-          <div class="sc-header-top">
-            <span class="sc-header-name">${escapeHtml(m.name)} <span class="player-hci">${formatPlayerHci(currentHCI, playingStrokes)}</span></span>
-            <span class="sc-pill sc-pill-highlight">Current HCI: <strong>${currentHCI.toFixed(1)}</strong></span>
-          </div>
-          <div class="sc-header-pills">
-            <span class="sc-pill">Start HCI: <strong>${m.origHCI.toFixed(1)}</strong></span>
-            <span class="sc-pill">Net Adjustments: <strong>${m.cumulativeCuts.toFixed(1)}</strong></span>
-            <span class="sc-pill">Rounds: <strong>${playedCount}</strong></span>
-          </div>
-        </div>
-        <div class="accordion-sub-section">
-          <div class="accordion-sub-title">Weekly Scores &amp; Handicap Cuts:</div>
-          <div class="hc-weeks-grid">
-            ${cutsLogHtml}
-          </div>
-        </div>
-        <div class="accordion-stats-bar" style="margin-top: 0.65rem;">
-          <div class="stat-item"><span class="stat-label">Starting HCI:</span> <strong>${m.origHCI.toFixed(1)}</strong></div>
-          <div class="stat-item"><span class="stat-label">Rounds:</span> <strong>${playedCount}</strong></div>
-          <div class="stat-item"><span class="stat-label">Net Adjustment:</span> <strong>${m.cumulativeCuts.toFixed(1)}</strong></div>
         </div>
       </div>
     `;
@@ -4551,7 +4802,7 @@
 
     // Step 3: Initialize tracking status for every entrant
     const players = entrants.map(m => {
-      const currentHCI = round1(m.origHCI + m.cumulativeCuts);
+      const currentHCI = getPlayerCurrentHci(m.memberId);
       const playingStrokes = calculatePlayingHandicap(currentHCI, state.course);
       return {
         memberId: m.memberId,
@@ -4923,18 +5174,12 @@
     elements.lastmanTheadTr.innerHTML = theadHtml;
 
     // 3. Filter Players
-    const statusFilter = elements.lastmanFilterStatus ? elements.lastmanFilterStatus.value : 'all';
     const query = (elements.lastmanSearch ? elements.lastmanSearch.value : '').trim().toLowerCase();
     const hideUnplayed = elements.lastmanCfgHideUnplayed
       ? elements.lastmanCfgHideUnplayed.checked
       : Boolean(state.lastmanConfig.hideUnplayedEliminations);
 
     let filtered = data.players;
-    if (statusFilter === 'alive') {
-      filtered = filtered.filter(p => p.status === 'alive' || p.status === 'winner' || p.status === 'joint-winner');
-    } else if (statusFilter === 'eliminated') {
-      filtered = filtered.filter(p => p.status === 'eliminated');
-    }
 
     if (hideUnplayed) {
       filtered = filtered.filter(p => !p.neverPlayedBeforeElim);
@@ -5077,18 +5322,22 @@
           }
         });
       }
-      const enteringHCI = round1(m.origHCI + cutsPriorToTarget);
-      const roundAtWeek = m.weeklyRounds ? m.weeklyRounds.get(targetWeek) : null;
-      const playingStrokes = roundAtWeek
-        ? roundAtWeek.playingHcap
-        : calculatePlayingHandicap(enteringHCI, state.course);
+      const isCurrentLatest = targetWeek === (state.latestWeek || 1);
+      const adHocTarget = getAdHocCutForPlayer(m.memberId, targetWeek);
+      const adHocNext = isCurrentLatest && targetWeek < 20 ? getAdHocCutForPlayer(m.memberId, targetWeek + 1) : 0;
+      const adHocEffective = adHocNext !== 0 ? adHocNext : adHocTarget;
 
       let cutsUpToTarget = cutsPriorToTarget;
       const thisCut = m.weeklyCuts ? m.weeklyCuts.get(targetWeek) : null;
       if (thisCut !== null && thisCut !== undefined) {
         cutsUpToTarget = round1(cutsUpToTarget + thisCut);
       }
-      const activeHCI = round1(m.origHCI + cutsUpToTarget);
+      const activeHCI = round1(m.origHCI + cutsUpToTarget + adHocEffective);
+      const enteringHCI = round1(m.origHCI + cutsPriorToTarget + adHocTarget);
+      const roundAtWeek = m.weeklyRounds ? m.weeklyRounds.get(targetWeek) : null;
+      const playingStrokes = isCurrentLatest
+        ? calculatePlayingHandicap(activeHCI, state.course)
+        : (roundAtWeek ? roundAtWeek.playingHcap : calculatePlayingHandicap(enteringHCI, state.course));
 
       return {
         memberId: m.memberId,
@@ -5430,7 +5679,7 @@
         <th class="text-center pos-col" style="width: 50px;">Pos</th>
         <th class="sticky-col-name player-name-col" style="width: 24%; min-width: 170px;"><span class="th-full">Player Name</span><span class="th-short">Player</span></th>
         <th class="text-center bingo-status-col" style="width: 110px;">Status</th>
-        <th class="text-center rounds-col" style="width: 65px;" title="Rounds played up to Week ${asOfWeek}"><span class="th-full">Rounds</span><span class="th-short">Rounds</span></th>
+        <th class="text-center rounds-col" style="width: 65px;" title="Rounds played up to Week ${asOfWeek}"><span class="th-full">PLD</span><span class="th-short">PLD</span></th>
         ${holeHeadersHtml}
       `;
     }
@@ -5539,13 +5788,6 @@
    * ========================================================================== */
 
   /**
-   * Helper: Checks whether current browser URL or hash targets the Cup route (/cup or #cup)
-   */
-  function isCupRoute() {
-    return resolveRequestedTabFromUrl() === 'tab-cup';
-  }
-
-  /**
    * Helper: Berger Circle Round-Robin Generator for any number of players across rounds.
    * If a pot has an odd number of players, a ghost opponent 'Course (Par 36)'
    * is added so every member has a scheduled match each week without sitting out.
@@ -5620,21 +5862,21 @@
     const potsCount = cfg.potsCount || 5;
     const groupWeeks = cfg.groupWeeks || 10;
 
-    // 1. Filter ALL Winter League members and sort by origHCI ASC, name ASC
+    // 1. Filter ALL Winter League members eligible for the Cup (inLeague && inCup !== false) and sort by origHCI ASC, name ASC
     const leagueMembers = state.members
-      .filter(m => m.inLeague)
+      .filter(m => m.inLeague && m.inCup !== false)
       .slice()
       .sort((a, b) => a.origHCI - b.origHCI || a.name.localeCompare(b.name));
 
     const totalLeaguePlayers = leagueMembers.length;
 
     const POT_NAMES = [
-      'Pot 1 (Championship Tier)',
-      'Pot 2 (First Division)',
-      'Pot 3 (Second Division)',
-      'Pot 4 (Third Division)',
-      'Pot 5 (Fourth Division)',
-      'Pot 6 (Fifth Division)'
+      'Pot 1',
+      'Pot 2',
+      'Pot 3',
+      'Pot 4',
+      'Pot 5',
+      'Pot 6'
     ].slice(0, potsCount);
 
     // 2. Partition all players into balanced pots
@@ -5957,8 +6199,9 @@
    * Populates the week selector for Cup fixtures (Weeks startWeek to startWeek + groupWeeks - 1)
    */
   function populateCupWeekSelector() {
-    if (!elements.cupWeekSelect) return;
-    elements.cupWeekSelect.innerHTML = '';
+    const selects = [elements.cupWeekSelect, elements.cupDesktopWeekSelect].filter(Boolean);
+    if (selects.length === 0) return;
+
     const cfg = state.cupConfig || DEFAULT_CUP_CONFIG;
     const startWeek = (typeof cfg.startWeek === 'number' && cfg.startWeek >= 1) ? cfg.startWeek : 1;
     const groupWeeks = cfg.groupWeeks || 10;
@@ -5968,15 +6211,18 @@
       state.cupWeek = startWeek;
     }
 
-    for (let w = startWeek; w <= endWeek; w++) {
-      const opt = document.createElement('option');
-      opt.value = w;
-      opt.textContent = `Week ${w}`;
-      if (w === state.cupWeek) {
-        opt.selected = true;
+    selects.forEach(sel => {
+      sel.innerHTML = '';
+      for (let w = startWeek; w <= endWeek; w++) {
+        const opt = document.createElement('option');
+        opt.value = w;
+        opt.textContent = `Week ${w}`;
+        if (w === state.cupWeek) {
+          opt.selected = true;
+        }
+        sel.appendChild(opt);
       }
-      elements.cupWeekSelect.appendChild(opt);
-    }
+    });
   }
 
   /**
@@ -5987,6 +6233,11 @@
       calculateCupCompetition();
     }
     if (!state.cupData) return;
+
+    // Desktop embeds fixtures next to the standings table, so redirect 'fixtures' subview to 'table' on desktop
+    if (window.innerWidth > 768 && state.cupSubView === 'fixtures') {
+      state.cupSubView = 'table';
+    }
 
     // Apply header subtitle
     if (elements.cupSubtitle) {
@@ -6004,6 +6255,10 @@
     if (elements.cupViewFixtures) elements.cupViewFixtures.style.display = state.cupSubView === 'fixtures' ? 'block' : 'none';
     if (elements.cupViewPots) elements.cupViewPots.style.display = state.cupSubView === 'pots' ? 'block' : 'none';
     if (elements.cupViewBracket) elements.cupViewBracket.style.display = state.cupSubView === 'bracket' ? 'block' : 'none';
+    if (elements.cupDesktopFixturesNav) {
+      const isMobile = window.innerWidth <= 768;
+      elements.cupDesktopFixturesNav.style.display = (isMobile ? state.cupSubView !== 'bracket' : state.cupSubView === 'table') ? '' : 'none';
+    }
 
     // Populate week selector if needed
     populateCupWeekSelector();
@@ -6012,6 +6267,7 @@
     switch (state.cupSubView) {
       case 'table':
         renderCupStandings();
+        renderCupFixtures();
         break;
       case 'fixtures':
         renderCupFixtures();
@@ -6056,11 +6312,7 @@
 
       const currentHci = getPlayerCurrentHci(p.memberId);
       const playingStrokes = calculatePlayingHandicap(currentHci, state.course);
-      const cutDiff = round1(currentHci - p.origHCI);
-      const cutApplied = cutDiff < 0;
-      const hciHtml = cutApplied
-        ? `<span class="player-hci" style="color:#b91c1c; font-weight:700;" title="League cut applied: ${cutDiff.toFixed(1)} (${p.origHCI.toFixed(1)} -> ${currentHci.toFixed(1)})">${formatPlayerHci(currentHci, playingStrokes)}</span>`
-        : `<span class="player-hci">${formatPlayerHci(currentHci, playingStrokes)}</span>`;
+      const hciHtml = `<span class="player-hci">${formatPlayerHci(currentHci, playingStrokes)}</span>`;
 
       tr.innerHTML = `
         <td class="text-center font-bold pos-col">${p.pos}</td>
@@ -6068,7 +6320,7 @@
           ${escapeHtml(p.name)}
           ${hciHtml}
         </td>
-        <td class="text-center cup-pot-col"><span class="badge" style="background:var(--surface-alt); font-size:0.75rem; font-weight:700;">Pot ${p.pot} (S${p.seed})</span></td>
+        <td class="text-center cup-pot-col"><span class="badge cup-pot-badge cup-pot-${p.pot}">Pot ${p.pot} (S${p.seed})</span></td>
         <td class="text-center font-bold cup-pld-col" style="color:var(--text-muted);">${p.played}</td>
         <td class="text-center font-bold cup-record-col" style="color:#15803d;">${p.won}</td>
         <td class="text-center cup-record-col" style="color:var(--text-muted);">${p.drawn}</td>
@@ -6125,13 +6377,11 @@
         const diffColor = m.hasPlayed ? (m.diff > 0 ? '#15803d' : (m.diff < 0 ? '#b91c1c' : 'var(--text-muted)')) : 'var(--text-muted)';
         const oppHciAtWeek = getPlayerEnteringHciAtWeek(m.opponent.memberId, m.week);
         const oppStrokesAtWeek = calculatePlayingHandicap(oppHciAtWeek, state.course);
-        const oppCutApplied = round1(oppHciAtWeek - m.opponent.origHCI) < 0;
-        const oppHciStyle = oppCutApplied ? 'color:#b91c1c; font-weight:700;' : '';
 
         historyRowsHtml += `
           <tr style="border-bottom:1px solid rgba(0,0,0,0.05);">
             <td class="text-center font-bold" style="padding:0.4rem 0.5rem;">Week ${m.week}</td>
-            <td style="padding:0.4rem 0.5rem;">vs ${escapeHtml(m.opponent.name)} <span class="player-hci" style="${oppHciStyle}">${formatPlayerHci(oppHciAtWeek, oppStrokesAtWeek)}</span> (Pot ${m.opponent.pot} - S${m.opponent.seed})</td>
+            <td style="padding:0.4rem 0.5rem;">vs ${escapeHtml(m.opponent.name)} <span class="player-hci">${formatPlayerHci(oppHciAtWeek, oppStrokesAtWeek)}</span> (Pot ${m.opponent.pot} - S${m.opponent.seed})</td>
             <td class="text-center font-bold" style="padding:0.4rem 0.5rem;">${m.ownPts} - ${m.oppPts} pts</td>
             <td class="text-center font-bold" style="padding:0.4rem 0.5rem; color:${resColor};">${m.outcome}</td>
             <td class="text-center font-bold" style="padding:0.4rem 0.5rem; color:${diffColor};">${diffText}</td>
@@ -6143,14 +6393,12 @@
 
     const playerCurrentHci = getPlayerCurrentHci(player.memberId);
     const playerStrokes = calculatePlayingHandicap(playerCurrentHci, state.course);
-    const playerCutApplied = round1(playerCurrentHci - player.origHCI) < 0;
-    const playerHciStyle = playerCutApplied ? 'color:#b91c1c; font-weight:700;' : '';
 
     detailTr.innerHTML = `
       <td colspan="9" style="background:#f8fafc; padding:0.85rem 1.25rem;">
         <div style="margin-bottom:0.5rem; display:flex; justify-content:space-between; align-items:center;">
           <h4 style="margin:0; font-size:0.88rem; font-weight:800; color:var(--text-main);">
-            Match Record: ${escapeHtml(player.name)} <span class="player-hci" style="${playerHciStyle}">${formatPlayerHci(playerCurrentHci, playerStrokes)}</span> — Pot ${player.pot} (Seed ${player.seed})
+            Match Record: ${escapeHtml(player.name)} <span class="player-hci">${formatPlayerHci(playerCurrentHci, playerStrokes)}</span> — Pot ${player.pot} (Seed ${player.seed})
           </h4>
           <span style="font-size:0.75rem; color:var(--text-muted);">
             Record: ${player.won}W - ${player.drawn}D - ${player.lost}L | Diff to Par: ${player.diff >= 0 ? '+' : ''}${player.diff}
@@ -6183,8 +6431,9 @@
    * Renders Weekly Fixtures and Match Results
    */
   function renderCupFixtures() {
-    if (!elements.cupFixturesContainer || !state.cupData) return;
-    elements.cupFixturesContainer.innerHTML = '';
+    const containers = [elements.cupFixturesContainer, elements.cupDesktopFixturesContainer].filter(Boolean);
+    if (containers.length === 0 || !state.cupData) return;
+    containers.forEach(c => { c.innerHTML = ''; });
 
     const cfg = state.cupConfig || DEFAULT_CUP_CONFIG;
     const startWeek = (typeof cfg.startWeek === 'number' && cfg.startWeek >= 1) ? cfg.startWeek : 1;
@@ -6199,12 +6448,17 @@
 
     if (elements.btnCupPrev) elements.btnCupPrev.disabled = state.cupWeek <= startWeek;
     if (elements.btnCupNext) elements.btnCupNext.disabled = state.cupWeek >= endWeek;
+    if (elements.btnCupDesktopPrev) elements.btnCupDesktopPrev.disabled = state.cupWeek <= startWeek;
+    if (elements.btnCupDesktopNext) elements.btnCupDesktopNext.disabled = state.cupWeek >= endWeek;
     if (elements.cupWeekSelect && elements.cupWeekSelect.value !== String(state.cupWeek)) {
       elements.cupWeekSelect.value = state.cupWeek;
     }
+    if (elements.cupDesktopWeekSelect && elements.cupDesktopWeekSelect.value !== String(state.cupWeek)) {
+      elements.cupDesktopWeekSelect.value = state.cupWeek;
+    }
 
     const weekMatches = (state.cupData.weeksFixtures && state.cupData.weeksFixtures.find(wf => wf.length > 0 && wf[0].week === weekNum)) || [];
-    const potFilter = state.cupPotFilter || 'all';
+    const potFilter = 'all';
     const query = (elements.cupSearch && elements.cupSearch.value.trim().toLowerCase()) || '';
 
     let displayedMatches = weekMatches;
@@ -6219,11 +6473,13 @@
     }
 
     if (displayedMatches.length === 0) {
-      elements.cupFixturesContainer.innerHTML = `
-        <div class="empty-state" style="padding:2rem; text-align:center;">
-          <p>No fixtures match your selected filter.</p>
-        </div>
-      `;
+      containers.forEach(c => {
+        c.innerHTML = `
+          <div class="empty-state" style="padding:2rem; text-align:center;">
+            <p>No fixtures match your selected filter.</p>
+          </div>
+        `;
+      });
       return;
     }
 
@@ -6248,7 +6504,7 @@
 
       const potName = state.cupData.potNames[potId - 1] || `Pot ${potId}`;
       const block = document.createElement('div');
-      block.className = 'cup-fixtures-pot-block';
+      block.className = `cup-fixtures-pot-block cup-pot-theme-${potId}`;
 
       let matchesHtml = '';
       matches.forEach(m => {
@@ -6267,17 +6523,8 @@
         const p1Strokes = calculatePlayingHandicap(p1EnteringHci, state.course);
         const p2Strokes = calculatePlayingHandicap(p2EnteringHci, state.course);
 
-        const p1CutDiff = round1(p1EnteringHci - m.player1.origHCI);
-        const p1CutApplied = p1CutDiff < 0;
-        const p1HciHtml = p1CutApplied
-          ? `<span style="color:#b91c1c; font-weight:700;" title="League cut applied: ${p1CutDiff.toFixed(1)} (${m.player1.origHCI.toFixed(1)} -> ${p1EnteringHci.toFixed(1)})">${formatPlayerHci(p1EnteringHci, p1Strokes)}</span>`
-          : formatPlayerHci(p1EnteringHci, p1Strokes);
-
-        const p2CutDiff = round1(p2EnteringHci - m.player2.origHCI);
-        const p2CutApplied = p2CutDiff < 0;
-        const p2HciHtml = p2CutApplied
-          ? `<span style="color:#b91c1c; font-weight:700;" title="League cut applied: ${p2CutDiff.toFixed(1)} (${m.player2.origHCI.toFixed(1)} -> ${p2EnteringHci.toFixed(1)})">${formatPlayerHci(p2EnteringHci, p2Strokes)}</span>`
-          : formatPlayerHci(p2EnteringHci, p2Strokes);
+        const p1HciHtml = `<span class="player-hci">${formatPlayerHci(p1EnteringHci, p1Strokes)}</span>`;
+        const p2HciHtml = `<span class="player-hci">${formatPlayerHci(p2EnteringHci, p2Strokes)}</span>`;
 
         const p1NameHtml = `<span class="cup-player-title">${escapeHtml(m.player1.name)}</span>`;
         const p2NameHtml = `<span class="cup-player-title">${escapeHtml(m.player2.name)}</span>`;
@@ -6287,7 +6534,7 @@
             <div class="cup-team-col team-home ${p1Won ? 'winner' : ''} ${p1Lost ? 'loser' : ''}">
               <span class="cup-team-info">
                 ${p1NameHtml}
-                <span class="cup-team-sub"><span class="cup-seed-badge">S${m.player1.seed}</span>${p1HciHtml}</span>
+                <span class="cup-team-sub">${p1HciHtml}</span>
               </span>
             </div>
 
@@ -6298,7 +6545,7 @@
             <div class="cup-team-col team-away ${p2Won ? 'winner' : ''} ${p2Lost ? 'loser' : ''}">
               <span class="cup-team-info">
                 ${p2NameHtml}
-                <span class="cup-team-sub">${p2HciHtml}<span class="cup-seed-badge">S${m.player2.seed}</span></span>
+                <span class="cup-team-sub">${p2HciHtml}</span>
               </span>
             </div>
           </div>
@@ -6318,7 +6565,9 @@
       gridWrapper.appendChild(block);
     });
 
-    elements.cupFixturesContainer.appendChild(gridWrapper);
+    containers.forEach((c, idx) => {
+      c.appendChild(idx === 0 ? gridWrapper : gridWrapper.cloneNode(true));
+    });
   }
 
   /**
@@ -6333,7 +6582,7 @@
 
     pots.forEach((pot, pIdx) => {
       const potCard = document.createElement('div');
-      potCard.className = 'cup-pot-card';
+      potCard.className = `cup-pot-card cup-pot-theme-${pIdx + 1}`;
 
       const minHci = Math.min(...pot.map(p => p.origHCI)).toFixed(1);
       const maxHci = Math.max(...pot.map(p => p.origHCI)).toFixed(1);
@@ -6342,11 +6591,7 @@
       pot.forEach(p => {
         const currentHci = getPlayerCurrentHci(p.memberId);
         const strokes = calculatePlayingHandicap(currentHci, state.course);
-        const cutDiff = round1(currentHci - p.origHCI);
-        const cutApplied = cutDiff < 0;
-        const hciHtml = cutApplied
-          ? `<span class="player-hci" style="color:#b91c1c; font-weight:700;" title="League cut applied: ${cutDiff.toFixed(1)} (${p.origHCI.toFixed(1)} -> ${currentHci.toFixed(1)})">${formatPlayerHci(currentHci, strokes)}</span>`
-          : `<span class="player-hci">${formatPlayerHci(currentHci, strokes)}</span>`;
+        const hciHtml = `<span class="player-hci">${formatPlayerHci(currentHci, strokes)}</span>`;
 
         itemsHtml += `
           <li class="cup-pot-item">
@@ -6436,18 +6681,16 @@
       const bCurrentHci = getPlayerCurrentHci(b.memberId);
       const aStrokes = calculatePlayingHandicap(aCurrentHci, state.course);
       const bStrokes = calculatePlayingHandicap(bCurrentHci, state.course);
-      const aCutApplied = round1(aCurrentHci - a.origHCI) < 0;
-      const bCutApplied = round1(bCurrentHci - b.origHCI) < 0;
 
       r16TilesHtml += `
         <div class="cup-bracket-tile">
           <div style="font-size:0.68rem; font-weight:700; color:var(--text-muted); margin-bottom:4px;">Match ${m.matchId}</div>
           <div class="cup-bracket-player">
-            <span><strong>#${m.seedA}</strong> ${escapeHtml(a.name)} <span class="player-hci" style="${aCutApplied ? 'color:#b91c1c; font-weight:700;' : ''}">(${aStrokes})</span></span>
+            <span><strong>#${m.seedA}</strong> ${escapeHtml(a.name)} <span class="player-hci">(${aStrokes})</span></span>
             <span class="font-bold" style="color:var(--primary); font-size:0.75rem;">${a.cupPoints}pts</span>
           </div>
           <div class="cup-bracket-player">
-            <span><strong>#${m.seedB}</strong> ${escapeHtml(b.name)} <span class="player-hci" style="${bCutApplied ? 'color:#b91c1c; font-weight:700;' : ''}">(${bStrokes})</span></span>
+            <span><strong>#${m.seedB}</strong> ${escapeHtml(b.name)} <span class="player-hci">(${bStrokes})</span></span>
             <span class="font-bold" style="color:var(--primary); font-size:0.75rem;">${b.cupPoints}pts</span>
           </div>
         </div>
@@ -6808,9 +7051,14 @@
       let rankTitle = '';
       if (s.count > 0 && s.difficultyRank) {
         const diff = s.si - s.difficultyRank;
-        const diffStr = diff > 0 ? `+${diff}` : (diff < 0 ? `${diff}` : '0');
-        const diffClass = diff > 0 ? 'stats-rank-diff-plus' : (diff < 0 ? 'stats-rank-diff-minus' : 'stats-rank-diff-zero');
-        rankBadge = `${s.difficultyRank} <span class="stats-rank-diff ${diffClass}">(${diffStr})</span>`;
+        let diffChip = '';
+        if (diff > 0) {
+          diffChip = ` <span class="rank-change-chip stats-rank-chip-up" title="${diff} place${diff === 1 ? '' : 's'} harder than Stroke Index ${s.si}">▲${diff}</span>`;
+        } else if (diff < 0) {
+          const absDiff = Math.abs(diff);
+          diffChip = ` <span class="rank-change-chip stats-rank-chip-down" title="${absDiff} place${absDiff === 1 ? '' : 's'} easier than Stroke Index ${s.si}">▼${absDiff}</span>`;
+        }
+        rankBadge = `<span class="stats-rank-wrap"><span class="stats-rank-num">${s.difficultyRank}</span><span class="stats-rank-arrow">${diffChip}</span></span>`;
         const diffExplain = diff > 0
           ? `${diff} position${diff === 1 ? '' : 's'} harder than Stroke Index ${s.si}`
           : (diff < 0 ? `${Math.abs(diff)} position${Math.abs(diff) === 1 ? '' : 's'} easier than Stroke Index ${s.si}` : `matches Stroke Index ${s.si}`);
@@ -6965,7 +7213,7 @@
     if (wNum >= start && wNum < start + groupWeeks) {
       const roundNum = wNum - start + 1;
       return {
-        stage: `Cup: Round ${roundNum} (Group Stage)`,
+        stage: `Cup Group Stage ${roundNum}`,
         shortStage: `Cup R${roundNum}`,
         isKnockout: false
       };
@@ -7003,8 +7251,8 @@
 
   /**
    * Tab 9: Fixtures & Schedule View Renderer
-   * Renders the 20-week Winter Season schedule, showing week number, competition title,
-   * short year dates (e.g. 26, 27), Stableford format, and confirmed winners.
+   * Renders the competition schedule, showing week number, stacked competitions,
+   * format column (Col 3) with badges, date with (day) in brackets (Col 4), and confirmed winners.
    * Completed rows are clickable and jump directly to that week's Weekend Stableford sweep.
    */
   function renderFixturesView() {
@@ -7013,44 +7261,102 @@
     const cfg = state.fixturesConfig || DEFAULT_FIXTURES_CONFIG;
     const fixturesList = (cfg && Array.isArray(cfg.fixtures)) ? cfg.fixtures : [];
     const query = (elements.fixturesSearch && elements.fixturesSearch.value || '').trim().toLowerCase();
-    const filter = state.fixturesFilter || 'all';
+    const filter = state.fixturesFilter || 'upcoming';
+    const season = state.fixturesSeason || 'winter';
+    const dayFilter = state.fixturesDayFilter || 'Saturday';
 
-    let completedCount = 0;
-    let upcomingCount = 0;
+    // 1. Update Season toggle button appearance (Fixed size, Capitalised, without 'season')
+    if (elements.btnFixturesSeasonToggle) {
+      const isWin = season === 'winter';
+      elements.btnFixturesSeasonToggle.className = `fixtures-toggle-btn fixtures-season-btn ${isWin ? 'season-winter' : 'season-summer'}`;
+      elements.btnFixturesSeasonToggle.textContent = isWin ? '❄️ WINTER' : '☀️ SUMMER';
+      elements.btnFixturesSeasonToggle.title = isWin
+        ? 'Current: Winter. Click to switch to Summer'
+        : 'Current: Summer. Click to switch to Winter';
+    }
 
-    // Evaluate statuses, short year dates, Cup stages, and winners for all 20 fixtures
+    // 2. Update Status toggle button (Future by default, Completed when toggled) (Fixed size, Capitalised)
+    if (elements.btnFixturesStatusToggle) {
+      const isFuture = filter !== 'completed';
+      elements.btnFixturesStatusToggle.className = `fixtures-toggle-btn fixtures-status-btn ${isFuture ? 'status-future' : 'status-completed'}`;
+      elements.btnFixturesStatusToggle.textContent = isFuture ? 'FUTURE' : 'COMPLETED';
+      elements.btnFixturesStatusToggle.title = isFuture
+        ? 'Current: Future Fixtures. Click to view Completed'
+        : 'Current: Completed Fixtures. Click to view Future';
+    }
+
+    // 3. Update Day cycle button (Locked to ALL in Winter to prevent layout bounce; Cycles SATURDAY ➔ WEDNESDAY ➔ OTHER ➔ ALL DAYS in Summer)
+    if (elements.btnFixturesDayToggle) {
+      elements.btnFixturesDayToggle.style.display = 'inline-flex';
+      if (season === 'winter') {
+        elements.btnFixturesDayToggle.disabled = true;
+        elements.btnFixturesDayToggle.className = 'fixtures-toggle-btn fixtures-day-cycle-btn day-locked';
+        elements.btnFixturesDayToggle.textContent = 'ALL';
+        elements.btnFixturesDayToggle.title = 'All Winter fixtures shown (Day filter only applies to Summer)';
+      } else {
+        elements.btnFixturesDayToggle.disabled = false;
+        let dayLabel = 'SATURDAY';
+        if (dayFilter === 'all') dayLabel = 'ALL DAYS';
+        else if (dayFilter === 'Saturday') dayLabel = 'SATURDAY';
+        else if (dayFilter === 'Wednesday') dayLabel = 'WEDNESDAY';
+        else if (dayFilter === 'other') dayLabel = 'OTHER';
+
+        const isFiltered = dayFilter !== 'all';
+        elements.btnFixturesDayToggle.className = `fixtures-toggle-btn fixtures-day-cycle-btn ${isFiltered ? 'day-filtered' : ''}`;
+        elements.btnFixturesDayToggle.textContent = dayLabel;
+        elements.btnFixturesDayToggle.title = `Current: ${dayLabel}. Click to cycle days (SATURDAY ➔ WEDNESDAY ➔ OTHER ➔ ALL DAYS)`;
+      }
+    }
+
+    // Evaluate statuses, short year dates, Cup stages, stacked/inline competitions, and winners
     const processedFixtures = fixturesList.map(fix => {
       const wNum = fix.week;
-      const weekResults = state.weeklyResults.get(wNum) || [];
+      const fixSeason = fix.season || 'winter';
+      const isWinter = fixSeason === 'winter';
+      const weekResults = isWinter ? (state.weeklyResults.get(wNum) || []) : [];
       const hasScores = weekResults.length > 0;
 
       // Status determination: explicit completed in config, or dynamically derived if scores are present
       let status = fix.status || (hasScores ? 'completed' : 'upcoming');
       if (status === 'completed' || hasScores) {
         status = 'completed';
-        completedCount++;
       } else {
-        upcomingCount++;
+        status = 'upcoming';
       }
 
-      // Dynamic Cup stage resolution from Cup configuration or explicit fixture config
-      const cupInfo = getCupStageForWeek(wNum, state.cupConfig || DEFAULT_CUP_CONFIG) ||
+      // Dynamic Cup stage resolution: ONLY for Winter Season!
+      const cupInfo = isWinter ? (getCupStageForWeek(wNum, state.cupConfig || DEFAULT_CUP_CONFIG) ||
         (fix.cupStage ? {
           stage: fix.cupStage,
           shortStage: fix.cupStage.replace(/Group Stage/i, 'Grp').replace(/Round /i, 'R'),
           isKnockout: /knockout|quarter|semi|final/i.test(fix.cupStage)
-        } : null);
+        } : null)) : null;
 
-      // Format determination: if cupInfo exists, ensure matchplay is mentioned
-      let format = fix.format || 'Stableford';
-      if (cupInfo && !/matchplay/i.test(format)) {
-        format = `${format} • Matchplay`;
+      // Stacked/inline competitions resolution:
+      let comps = [];
+      if (Array.isArray(fix.competitions) && fix.competitions.length > 0) {
+        comps = fix.competitions.map(c => ({
+          ...c,
+          format: c.format || fix.format || 'Nett Strokeplay',
+          isCup: isWinter && (c.isCup || (cupInfo && /matchplay/i.test(c.format || fix.format))),
+          isKnockout: isWinter && (c.isKnockout || (cupInfo && cupInfo.isKnockout)),
+          isMedal: /^medal$/i.test((c.name || '').trim())
+        }));
+      } else if (isWinter && cupInfo) {
+        comps = [
+          { name: fix.name, format: 'Stableford', isCup: false, isKnockout: false, isMedal: false },
+          { name: cupInfo.stage, format: 'Matchplay', isCup: true, isKnockout: cupInfo.isKnockout, cupWeek: wNum, isMedal: false }
+        ];
+      } else {
+        comps = [
+          { name: fix.name, format: fix.format || 'Stableford', isCup: false, isKnockout: false, isMedal: /^medal$/i.test((fix.name || '').trim()) }
+        ];
       }
 
-      // Winner determination: explicit override in config, or dynamically 1st place in weekly results
+      // Winner determination: explicit override in config, or dynamically 1st place in weekly results (winter only)
       let winnerName = fix.winner || '';
       let winnerPts = null;
-      if (!winnerName && hasScores) {
+      if (!winnerName && hasScores && isWinter) {
         const topPlayer = weekResults[0];
         if (topPlayer) {
           winnerName = topPlayer.name || '';
@@ -7060,16 +7366,22 @@
         }
       }
 
-      // Format date with short year (e.g. 2026 -> 26, 2027 -> 27)
+      // Format date with short year (e.g. 2026 -> 26, 2027 -> 27) and show only 1st day for ranges
       const rawDate = fix.date || '';
-      const formattedDate = rawDate.replace(/\b20(\d{2})\b/g, '$1');
+      let formattedDate = rawDate.replace(/\b20(\d{2})\b/g, '$1');
+      if (formattedDate.includes('-') || formattedDate.includes('–')) {
+        formattedDate = formattedDate.split(/\s*[-–]\s*/)[0].trim();
+      }
+      const dayText = fix.day || (rawDate.includes('-') ? 'Weekend' : '');
 
       return {
         ...fix,
         date: formattedDate,
-        format,
+        day: dayText,
+        season: fixSeason,
+        competitions: comps,
         cupInfo,
-        cupStageText: cupInfo ? cupInfo.stage : (fix.cupStage || ''),
+        cupStageText: cupInfo ? cupInfo.stage : '',
         status,
         hasScores,
         winnerName,
@@ -7077,35 +7389,48 @@
       };
     });
 
-    // Update quick filter pill counts
-    const countAllEl = document.getElementById('fixtures-count-all');
-    const countCompEl = document.getElementById('fixtures-count-completed');
-    const countUpEl = document.getElementById('fixtures-count-upcoming');
-    if (countAllEl) countAllEl.textContent = String(fixturesList.length);
-    if (countCompEl) countCompEl.textContent = String(completedCount);
-    if (countUpEl) countUpEl.textContent = String(upcomingCount);
+    // 1. Filter by Season: strictly show either Winter or Summer
+    const seasonScoped = processedFixtures.filter(f => f.season === season);
+
+    // 2. Filter by Day (only in Summer; Winter is always all days)
+    let dayScoped = seasonScoped;
+    if (season === 'summer') {
+      if (dayFilter === 'Saturday') {
+        dayScoped = dayScoped.filter(f => f.day === 'Saturday');
+      } else if (dayFilter === 'Wednesday') {
+        dayScoped = dayScoped.filter(f => f.day === 'Wednesday');
+      } else if (dayFilter === 'other') {
+        dayScoped = dayScoped.filter(f => f.day !== 'Saturday' && f.day !== 'Wednesday');
+      }
+    }
+
+    const completedCount = dayScoped.filter(f => f.status === 'completed').length;
+    const upcomingCount = dayScoped.length - completedCount;
 
     // Apply header subtitle with dynamic count tokens
     if (elements.fixturesSubtitle) {
+      const seasonName = season === 'winter' ? 'Winter Season Schedule • 20 Weekly Winter Sweeps' : 'Summer Season Schedule • 32 Summer Weeks';
       elements.fixturesSubtitle.innerHTML = formatInfoTextHtml(getResolvedTabInfoText('tab-fixtures', {
-        completedCount,
-        upcomingCount,
-        totalWeeks: fixturesList.length
+        completedCount: completedCount,
+        upcomingCount: upcomingCount,
+        totalWeeks: dayScoped.length,
+        season: seasonName
       }));
     }
 
-    // Filter by quick filter (all, completed, upcoming)
-    let displayList = processedFixtures;
+    // 3. Filter by status (Future by default, or Completed when toggled)
+    let displayList = dayScoped;
     if (filter === 'completed') {
       displayList = displayList.filter(f => f.status === 'completed');
-    } else if (filter === 'upcoming') {
+    } else {
       displayList = displayList.filter(f => f.status !== 'completed');
     }
 
-    // Filter by search query
+    // 4. Filter by search query
     if (query) {
       displayList = displayList.filter(f => {
-        const text = `${f.week} ${f.name} ${f.date} ${f.format || ''} ${f.cupStageText || ''} ${f.winnerName || ''}`.toLowerCase();
+        const compNames = f.competitions.map(c => `${c.name} ${c.format}`).join(' ');
+        const text = `${f.week} ${compNames} ${f.date} ${f.day || ''} ${f.season || ''} ${f.winnerName || ''}`.toLowerCase();
         return text.includes(query);
       });
     }
@@ -7114,53 +7439,97 @@
     if (displayList.length === 0) {
       elements.fixturesTbody.innerHTML = `
         <tr>
-          <td colspan="5" class="empty-state">No fixtures found matching your criteria.</td>
+          <td colspan="6" class="empty-state">No fixtures found matching your criteria.</td>
         </tr>
       `;
       return;
     }
 
+    let lastRenderedWeek = null;
     elements.fixturesTbody.innerHTML = displayList.map(f => {
       const isCompleted = f.status === 'completed';
+      const showWeek = (f.week !== lastRenderedWeek);
+      lastRenderedWeek = f.week;
+      const weekBadgeClass = `badge-week ${isCompleted && f.season === 'winter' ? 'badge-week-completed' : ''}`;
+      const weekContent = showWeek ? `<span class="${weekBadgeClass}" title="Week ${f.week}">${f.week}</span>` : '';
+      const weekCellClass = showWeek ? 'fixture-week-col' : 'fixture-week-col week-col-empty';
 
       let winnerHtml = '<span class="text-muted">—</span>';
       if (f.winnerName) {
         const ptsBadge = f.winnerPts !== null ? `<span class="fixture-winner-pts">(${f.winnerPts} pts)</span>` : '';
-        const actionBtn = isCompleted
-          ? `<button type="button" class="fixture-action-btn col-desktop-only" data-week="${f.week}" title="Jump to Week ${f.week} Weekend Stableford leaderboard">View Sweep ➔</button>`
-          : '';
         winnerHtml = `
           <div class="fixture-winner-wrapper">
-            <span class="fixture-winner-text" title="1st Place Sweep Winner">🏆 <strong>${escapeHtml(f.winnerName)}</strong> ${ptsBadge}</span>
-            ${actionBtn}
+            <span class="fixture-winner-text" title="1st Place Winner">🏆 <strong>${escapeHtml(f.winnerName)}</strong> ${ptsBadge}</span>
           </div>
         `;
       } else {
         winnerHtml = '<div class="fixture-winner-wrapper"><span class="text-muted">—</span></div>';
       }
 
-      let cupBadgeHtml = '';
-      if (f.cupInfo) {
-        cupBadgeHtml = `
-          <span class="fixture-cup-tag ${f.cupInfo.isKnockout ? 'cup-knockout' : ''}" data-cup-week="${f.week}" title="Winter Cup: ${escapeHtml(f.cupInfo.stage)} (Click to view Cup)">
-            <span class="col-desktop-only">🏆 ${escapeHtml(f.cupInfo.stage)}</span>
-            <span class="col-mobile-only">🏆 ${escapeHtml(f.cupInfo.shortStage)}</span>
-          </span>
+      // Build inline competitions (Col 4) - wrap single and multi event days in the same pill wrapper
+      const compsHtml = f.competitions.map(c => {
+        if (c.isMedal) {
+          return `
+            <div class="fixture-comp-item">
+              <span class="comp-pill comp-pill-medal" title="Medal">🏅</span>
+            </div>
+          `;
+        }
+        return `
+          <div class="fixture-comp-item">
+            <span class="comp-pill">${escapeHtml(c.name)}</span>
+          </div>
         `;
-      }
+      }).join('');
 
-      const rowClass = isCompleted ? 'fixture-row fixture-completed-row clickable-row' : 'fixture-row';
-      const clickableAttr = isCompleted ? `data-clickable="true" data-week="${f.week}" title="Click to view Week ${f.week} Weekend Stableford"` : '';
+      const renderedComps = `<div class="day-multi-comp-wrapper">${compsHtml}</div>`;
+
+      // Build inline formats (Col 5) - unique format badges for that day
+      let rawFormats = [];
+      if (Array.isArray(f.competitions) && f.competitions.length > 0) {
+        if (f.competitions.length === 1 && f.format) {
+          rawFormats = [f.format];
+        } else {
+          rawFormats = f.competitions.map(c => c.format || f.format).filter(Boolean);
+        }
+      }
+      if (rawFormats.length === 0 && f.format) {
+        rawFormats = f.format.split(/[•·/]/).map(s => s.trim()).filter(Boolean);
+      }
+      const uniqueFormats = [...new Set(rawFormats)];
+      const formatsHtml = uniqueFormats.map(fmt => {
+        const badgeClass = getFormatBadgeClass(fmt);
+        return `
+          <div class="fixture-format-item">
+            <span class="format-badge ${badgeClass}">${escapeHtml(fmt)}</span>
+          </div>
+        `;
+      }).join('');
+
+      const renderedFormats = `<div class="day-multi-format-wrapper">${formatsHtml}</div>`;
+
+      const rowClass = (isCompleted && f.season === 'winter') ? 'fixture-row fixture-completed-row clickable-row' : 'fixture-row';
+      const clickableAttr = (isCompleted && f.season === 'winter') ? `data-clickable="true" data-week="${f.week}" title="Click to view Week ${f.week} Weekend Stableford"` : '';
 
       return `
         <tr class="${rowClass}" ${clickableAttr}>
-          <td class="text-center font-bold fixture-week-col">${f.week}</td>
-          <td class="font-bold fixture-name-col">
-            <span class="fixture-name">${escapeHtml(f.name)}</span>
-            ${cupBadgeHtml}
+          <td class="text-center font-bold ${weekCellClass}">${weekContent}</td>
+          <td class="fixture-date-col">
+            <span class="fixture-date">${escapeHtml(f.date)}</span>
           </td>
-          <td class="fixture-date-col text-muted"><span class="fixture-date">${escapeHtml(f.date)}</span></td>
-          <td class="col-desktop-only fixture-format-col">${escapeHtml(f.format)}</td>
+          <td class="fixture-day-col">
+            <span class="fixture-day-text">${escapeHtml(f.day || '')}</span>
+          </td>
+          <td class="font-bold fixture-name-col">
+            <div class="fixture-competitions-stack">
+              ${renderedComps}
+            </div>
+          </td>
+          <td class="fixture-format-col">
+            <div class="fixture-formats-stack">
+              ${renderedFormats}
+            </div>
+          </td>
           <td class="fixture-winner-col">${winnerHtml}</td>
         </tr>
       `;
@@ -7221,7 +7590,7 @@
       // 2. Reset search inputs across all screens
       resetAllSearchInputs(preservePlayer);
 
-      // 3. Reset Winter League & Eclectic sorting to natural Pos ranking
+      // 3. Reset Winter League, Eclectic & Weekly sorting to natural Pos ranking
       if (state.leaderboardSortCol !== null) {
         state.leaderboardSortCol = null;
         state.leaderboardSortDir = 'desc';
@@ -7229,6 +7598,10 @@
       if (state.eclecticSortCol !== null) {
         state.eclecticSortCol = null;
         state.eclecticSortDir = 'desc';
+      }
+      if (state.weeklySortCol !== null) {
+        state.weeklySortCol = null;
+        state.weeklySortDir = 'desc';
       }
 
       // 4. Re-render the target view to guarantee clean default state
@@ -7516,113 +7889,141 @@
     }
     if (!template) return '';
 
-    if (tabId === 'tab-weekly') {
-      const weekNum = context.weekNum !== undefined ? context.weekNum : parseInt(state.selectedWeek, 10);
-      const results = context.results || state.weeklyResults.get(weekNum) || [];
-      const entrantsCount = results.length;
-      const leaguePlayerCount = results.filter(r => r && r.inLeague).length;
+    // Determine the active / contextual week number
+    const activeWeekNum = (context.weekNum !== undefined && context.weekNum !== null && !isNaN(context.weekNum))
+      ? parseInt(context.weekNum, 10)
+      : (
+          (tabId === 'tab-weekly' && state.selectedWeek) ? parseInt(state.selectedWeek, 10) :
+          (tabId === 'tab-leaderboard' && state.leaderboardWeek) ? parseInt(state.leaderboardWeek, 10) :
+          (tabId === 'tab-magic2s' && state.magic2sWeek) ? parseInt(state.magic2sWeek, 10) :
+          (tabId === 'tab-lastman' && state.lastmanWeek) ? parseInt(state.lastmanWeek, 10) :
+          (state.latestWeek || 1)
+        );
 
-      const sweepCfg = (state.prizesConfig && state.prizesConfig.sweep) ? state.prizesConfig.sweep : DEFAULT_PRIZES_CONFIG.sweep;
-      const sweepFee = (sweepCfg && typeof sweepCfg.entryFee === 'number') ? sweepCfg.entryFee : 2.00;
-      const totalPot = entrantsCount * sweepFee;
+    // Results & Player counts for activeWeekNum
+    const results = (context.results && Array.isArray(context.results))
+      ? context.results
+      : (state.weeklyResults ? (state.weeklyResults.get(activeWeekNum) || []) : []);
+    const entrantsCount = results.length;
+    const leaguePlayerCount = results.filter(r => r && r.inLeague).length;
 
-      let prizePcts = [];
-      const tiers = (sweepCfg && Array.isArray(sweepCfg.tiers)) ? sweepCfg.tiers : [
-        { minEntrants: 16, shares: [0.50, 0.30, 0.20] },
-        { minEntrants: 10, shares: [0.65, 0.35] }
-      ];
-      for (const t of tiers) {
-        if (entrantsCount >= t.minEntrants) {
-          prizePcts = t.shares;
-          break;
-        }
+    // Stableford / Sweep calculations for activeWeekNum
+    const sweepCfg = (state.prizesConfig && state.prizesConfig.sweep) ? state.prizesConfig.sweep : DEFAULT_PRIZES_CONFIG.sweep;
+    const sweepFee = (sweepCfg && typeof sweepCfg.entryFee === 'number') ? sweepCfg.entryFee : 2.00;
+    const totalPot = entrantsCount * sweepFee;
+
+    let prizePcts = [];
+    const tiers = (sweepCfg && Array.isArray(sweepCfg.tiers)) ? sweepCfg.tiers : [
+      { minEntrants: 16, shares: [0.50, 0.30, 0.20] },
+      { minEntrants: 10, shares: [0.65, 0.35] }
+    ];
+    for (const t of tiers) {
+      if (entrantsCount >= t.minEntrants) {
+        prizePcts = t.shares;
+        break;
       }
-      if (prizePcts.length === 0 && entrantsCount > 0) {
-        prizePcts = [1.00];
-      }
+    }
+    if (prizePcts.length === 0 && entrantsCount > 0) {
+      prizePcts = [1.00];
+    }
 
-      const p1Amount = prizePcts[0] ? (totalPot * prizePcts[0]) : 0;
-      const p2Amount = prizePcts[1] ? (totalPot * prizePcts[1]) : 0;
-      const p3Amount = prizePcts[2] ? (totalPot * prizePcts[2]) : 0;
+    const p1Amount = prizePcts[0] ? (totalPot * prizePcts[0]) : 0;
+    const p2Amount = prizePcts[1] ? (totalPot * prizePcts[1]) : 0;
+    const p3Amount = prizePcts[2] ? (totalPot * prizePcts[2]) : 0;
 
-      const p1Str = p1Amount > 0 ? formatMoneyToken(p1Amount) : '-';
-      const p2Str = p2Amount > 0 ? formatMoneyToken(p2Amount) : '-';
-      const p3Str = p3Amount > 0 ? formatMoneyToken(p3Amount) : '-';
-      const potStr = formatMoneyToken(totalPot);
+    const p1Str = p1Amount > 0 ? formatMoneyToken(p1Amount) : '-';
+    const p2Str = p2Amount > 0 ? formatMoneyToken(p2Amount) : '-';
+    const p3Str = p3Amount > 0 ? formatMoneyToken(p3Amount) : '-';
+    const potStr = formatMoneyToken(totalPot);
 
-      // Standardized tokens (numeric values only without labels)
-      template = template.replace(/\{sweep_entrants\}|\{number of entrants\}|\{entrants\}/gi, String(entrantsCount));
-      template = template.replace(/\{league_players_active_week\}|\{number of players in the active week\}|\{number of players\}|\{players in active week\}/gi, String(leaguePlayerCount));
-      template = template.replace(/\{sweep_pot\}|\{sweep pot\}|\{£x\}|\{x\}/gi, potStr);
-      template = template.replace(/\{sweep_1st_pize\}|\{sweep_1st_prize\}|\{1st prize\}/gi, p1Str);
-      template = template.replace(/\{sweep_2nd_pize\}|\{sweep_2nd_prize\}|\{2nd prize\}/gi, p2Str);
-      template = template.replace(/\{sweep_3rd_pize\}|\{sweep_3rd_prize\}|\{3rd prize\}/gi, p3Str);
+    // Magic 2's pot calculation for activeWeekNum
+    let twosPotStr = '-';
+    if (typeof getMagic2sForWeek === 'function') {
+      const potData = getMagic2sForWeek(activeWeekNum);
+      const potAmount = potData ? (potData.totalAvailablePot || 0) : 0;
+      twosPotStr = formatMoneyToken(potAmount);
+    }
 
-    } else if (tabId === 'tab-leaderboard') {
-      const asOfWeek = context.weekNum !== undefined ? context.weekNum : (state.leaderboardWeek || state.latestWeek);
-      const results = state.weeklyResults.get(asOfWeek) || [];
-      const leaguePlayerCount = results.filter(r => r && r.inLeague).length;
-      const entrantsCount = results.length;
+    // Last Man Standing calculations for activeWeekNum
+    const lmsData = (context.data && context.data.players)
+      ? context.data
+      : ((typeof calculateLastManStanding === 'function') ? calculateLastManStanding(activeWeekNum) : null);
+    const lmsTotalWeeks = context.totalWeeks || (lmsData && lmsData.simulatedWeek) || activeWeekNum;
+    const lmsCfg = (lmsData && lmsData.config) || state.lastmanConfig || DEFAULT_LASTMAN_CONFIG;
+    const activeHoleObj = lmsTotalWeeks > 0
+      ? getTargetHoleForWeek(lmsTotalWeeks, lmsCfg.holeOrder)
+      : getTargetHoleForWeek(1, lmsCfg.holeOrder);
+    const activeHoleNum = activeHoleObj ? activeHoleObj.hole : 1;
+    const lmsAliveCount = (lmsData && typeof lmsData.aliveCount === 'number') ? lmsData.aliveCount : 0;
+    const lmsTotalCount = (lmsData && typeof lmsData.totalCount === 'number')
+      ? lmsData.totalCount
+      : (lmsData && lmsData.players ? lmsData.players.length : 0);
 
-      template = template.replace(/\{league_players_active_week\}|\{number of players in the active week\}|\{number of players\}|\{players in active week\}/gi, String(leaguePlayerCount));
-      template = template.replace(/\{sweep_entrants\}|\{number of entrants\}|\{entrants\}/gi, String(entrantsCount));
+    const nextWeekNum = lmsTotalWeeks + 1;
+    const nextHoleObj = getTargetHoleForWeek(nextWeekNum, lmsCfg.holeOrder);
+    const nextHoleNum = nextHoleObj ? nextHoleObj.hole : (activeHoleNum + 1);
 
-    } else if (tabId === 'tab-magic2s') {
-      const weekNum = context.weekNum !== undefined ? context.weekNum : (state.magic2sWeek || state.latestWeek);
-      const potData = getMagic2sForWeek(weekNum);
-      const potAmount = potData.totalAvailablePot || 0;
-      const potStr = formatMoneyToken(potAmount);
+    // Fixtures calculations
+    const fixCfg = state.fixturesConfig || DEFAULT_FIXTURES_CONFIG;
+    const fixList = (fixCfg && Array.isArray(fixCfg.fixtures)) ? fixCfg.fixtures : [];
+    let fixCompletedCount = 0;
+    fixList.forEach(f => {
+      const hasScores = (state.weeklyResults && state.weeklyResults.get(f.week) || []).length > 0;
+      if (f.status === 'completed' || hasScores) fixCompletedCount++;
+    });
+    const totalWeeks = context.totalWeeks !== undefined ? context.totalWeeks : (fixCfg.totalWeeks || fixList.length || 20);
+    const completed = context.completedCount !== undefined ? context.completedCount : fixCompletedCount;
+    const remaining = Math.max(0, totalWeeks - completed);
 
-      template = template.replace(/\{twos_pot\}|\{prize pot\}|\{£x\}|\{x\}/gi, potStr);
+    // --- UNIVERSAL TOKEN REPLACEMENTS (AVAILABLE ON ANY SCREEN) ---
 
-    } else if (tabId === 'tab-fixtures') {
-      const cfg = state.fixturesConfig || DEFAULT_FIXTURES_CONFIG;
-      const list = (cfg && Array.isArray(cfg.fixtures)) ? cfg.fixtures : [];
-      let completedCount = 0;
-      list.forEach(f => {
-        const hasScores = (state.weeklyResults.get(f.week) || []).length > 0;
-        if (f.status === 'completed' || hasScores) completedCount++;
-      });
-      const totalWeeks = context.totalWeeks !== undefined ? context.totalWeeks : (cfg.totalWeeks || list.length || 20);
-      const completed = context.completedCount !== undefined ? context.completedCount : completedCount;
-      const remaining = Math.max(0, totalWeeks - completed);
+    // Active Week number: {active_week_number}, {active_week_num}, {week_number}, {active_week_no}
+    template = template.replace(/\{active_week_number\}|\{active_week_num\}|\{week_number\}|\{active_week_no\}/gi, String(activeWeekNum));
 
-      template = template.replace(/\{completed_count\}|\{completed count\}/gi, String(completed));
-      template = template.replace(/\{remaining_count\}|\{remaining count\}/gi, String(remaining));
-      template = template.replace(/\{total_weeks\}|\{total weeks\}/gi, String(totalWeeks));
+    // Stableford / Sweep tokens
+    template = template.replace(/\{sweep_entrants\}|\{number of entrants\}|\{entrants\}/gi, String(entrantsCount));
+    template = template.replace(/\{league_players_active_week\}|\{number of players in the active week\}|\{number of players\}|\{players in active week\}/gi, String(leaguePlayerCount));
+    template = template.replace(/\{sweep_pot\}|\{sweep pot\}/gi, potStr);
+    template = template.replace(/\{sweep_1st_pize\}|\{sweep_1st_prize\}|\{1st prize\}/gi, p1Str);
+    template = template.replace(/\{sweep_2nd_pize\}|\{sweep_2nd_prize\}|\{2nd prize\}/gi, p2Str);
+    template = template.replace(/\{sweep_3rd_pize\}|\{sweep_3rd_prize\}|\{3rd prize\}/gi, p3Str);
 
-    } else if (tabId === 'tab-lastman') {
-      const asOfWeek = context.weekNum !== undefined ? context.weekNum : (state.lastmanWeek || state.latestWeek || 1);
-      const data = context.data || (typeof calculateLastManStanding === 'function' ? calculateLastManStanding(asOfWeek) : null);
-      const totalWeeks = context.totalWeeks || (data && data.simulatedWeek) || asOfWeek;
-      const cfg = (data && data.config) || state.lastmanConfig || DEFAULT_LASTMAN_CONFIG;
-      const activeHoleObj = totalWeeks > 0
-        ? getTargetHoleForWeek(totalWeeks, cfg.holeOrder)
-        : getTargetHoleForWeek(1, cfg.holeOrder);
-      const activeHoleNum = activeHoleObj ? activeHoleObj.hole : 1;
-      const aliveCount = (data && typeof data.aliveCount === 'number') ? data.aliveCount : 0;
-      const totalCount = (data && typeof data.totalCount === 'number') ? data.totalCount : (data && data.players ? data.players.length : 0);
+    // Magic 2's tokens
+    template = template.replace(/\{twos_pot\}|\{prize pot\}/gi, twosPotStr);
 
-      const nextWeekNum = totalWeeks + 1;
-      const nextHoleObj = getTargetHoleForWeek(nextWeekNum, cfg.holeOrder);
-      const nextHoleNum = nextHoleObj ? nextHoleObj.hole : activeHoleNum + 1;
+    // Last Man Standing tokens
+    template = template.replace(/\{active_hole\}|\{weeks active hole\}|\{active hole\}/gi, String(activeHoleNum));
+    template = template.replace(/\{next_hole\}|\{next hole\}|\{next week\}|\{next hole is\}/gi, String(nextHoleNum));
+    template = template.replace(/\{alive_count\}|\{alive count\}/gi, String(lmsAliveCount));
+    template = template.replace(/\{total_count\}|\{total count\}/gi, String(lmsTotalCount));
+    template = template.replace(/\{(?:x|\d+)\s+of\s+(?:\d+|total|50)(?:\s+players\s+still\s+standing)?\}|\{alive of total\}/gi, `${lmsAliveCount} of ${lmsTotalCount}`);
+    template = template.replace(/\{players still standing\}|\{number of players(?:\s+still\s+standing)?\}/gi, `${lmsAliveCount} of ${lmsTotalCount}`);
 
-      // Hole tokens (numeric hole number only)
-      template = template.replace(/\{active_hole\}|\{weeks active hole\}|\{active hole\}/gi, String(activeHoleNum));
-      template = template.replace(/\{active_week\}|\{active week\}/gi, String(activeHoleNum)); // Per user request: {active week} ==> replace with {active_hole}
-      template = template.replace(/\{next_hole\}|\{next hole\}|\{next week\}|\{next hole is\}/gi, String(nextHoleNum));
+    // Fixtures tokens
+    template = template.replace(/\{completed_count\}|\{completed count\}/gi, String(completed));
+    template = template.replace(/\{remaining_count\}|\{remaining count\}/gi, String(remaining));
+    template = template.replace(/\{total_weeks\}|\{total weeks\}/gi, String(totalWeeks));
 
-      // Player counts (numeric counts only)
-      template = template.replace(/\{alive_count\}|\{alive count\}/gi, String(aliveCount));
-      template = template.replace(/\{total_count\}|\{total count\}/gi, String(totalCount));
-      template = template.replace(/\{(?:x|\d+)\s+of\s+(?:\d+|total|50)(?:\s+players\s+still\s+standing)?\}|\{alive of total\}/gi, `${aliveCount} of ${totalCount}`);
-      template = template.replace(/\{players still standing\}|\{number of players(?:\s+still\s+standing)?\}/gi, `${aliveCount} of ${totalCount}`);
+    // Handle legacy {active week} token:
+    // In Last Man Standing, {active week} was requested to map to active_hole.
+    // In all other screens, it maps to the activeWeekNum.
+    if (tabId === 'tab-lastman') {
+      template = template.replace(/\{active_week\}|\{active week\}/gi, String(activeHoleNum));
+    } else {
+      template = template.replace(/\{active_week\}|\{active week\}/gi, String(activeWeekNum));
+    }
+
+    // Contextual generic currency fallback tokens
+    if (tabId === 'tab-magic2s') {
+      template = template.replace(/\{£x\}|\{x\}/gi, twosPotStr);
+    } else {
+      template = template.replace(/\{£x\}|\{x\}/gi, potStr);
     }
 
     return template;
   }
 
-    /**
+  /**
    * Dynamically applies font size, colour, and font family configuration options
    * for information sections across desktop and mobile viewports.
    */
@@ -7642,6 +8043,9 @@
     if (desktop.fontFamily || desktop.font) {
       root.style.setProperty('--info-desktop-font', desktop.fontFamily || desktop.font);
     }
+    if (desktop.fontWeight || desktop.weight) {
+      root.style.setProperty('--info-desktop-weight', desktop.fontWeight || desktop.weight);
+    }
 
     if (mobile.fontSize || mobile.size) {
       root.style.setProperty('--info-mobile-size', mobile.fontSize || mobile.size);
@@ -7651,6 +8055,9 @@
     }
     if (mobile.fontFamily || mobile.font) {
       root.style.setProperty('--info-mobile-font', mobile.fontFamily || mobile.font);
+    }
+    if (mobile.fontWeight || mobile.weight) {
+      root.style.setProperty('--info-mobile-weight', mobile.fontWeight || mobile.weight);
     }
   }
 
@@ -7670,6 +8077,7 @@
         if (s.fontSize || s.size) el.style.fontSize = s.fontSize || s.size;
         if (s.color || s.colour) el.style.color = s.color || s.colour;
         if (s.fontFamily || s.font) el.style.fontFamily = s.fontFamily || s.font;
+        if (s.fontWeight || s.weight) el.style.fontWeight = s.fontWeight || s.weight;
       }
     });
   }
@@ -7728,9 +8136,6 @@
     applyInfoStyles();
     applyMobileUiOptions();
     applyTabSubtitles();
-    if (state.activeTab === 'tab-eclectic') {
-      renderEclecticView();
-    }
 
     // 1. Desktop Tab Buttons in .tab-nav (re-ordered dynamically in DOM)
     const tabNav = elements.tabNav || document.querySelector('.tab-nav');
@@ -7792,9 +8197,77 @@
       });
     }
 
-    // Dynamic tab visibility responsive resize handler
+    // Mobile Touch Swipe Gesture Navigation between visible tabs
+    let touchStartX = 0;
+    let touchStartY = 0;
+    let touchStartTime = 0;
+    let touchTarget = null;
+
+    function isInsideHorizontallyScrollable(el, direction) {
+      let cur = el;
+      while (cur && cur !== document.body && cur !== document.documentElement) {
+        if (['INPUT', 'SELECT', 'TEXTAREA'].includes(cur.tagName)) return true;
+        if (cur.scrollWidth > cur.clientWidth + 4) {
+          const style = window.getComputedStyle(cur);
+          const overflowX = style.overflowX;
+          if (overflowX === 'auto' || overflowX === 'scroll') {
+            // Swiping right (direction > 0): if container is scrolled right, let user scroll container
+            if (direction > 0 && cur.scrollLeft > 6) return true;
+            // Swiping left (direction < 0): if container has scrollable space to the right, let user scroll container
+            if (direction < 0 && cur.scrollLeft < (cur.scrollWidth - cur.clientWidth - 6)) return true;
+          }
+        }
+        cur = cur.parentElement;
+      }
+      return false;
+    }
+
+    document.addEventListener('touchstart', (e) => {
+      if (window.innerWidth > 1024) return;
+      if (!e.touches || e.touches.length !== 1) return;
+      touchStartX = e.touches[0].clientX;
+      touchStartY = e.touches[0].clientY;
+      touchStartTime = Date.now();
+      touchTarget = e.target;
+    }, { passive: true });
+
+    document.addEventListener('touchend', (e) => {
+      if (window.innerWidth > 1024) return;
+      if (!e.changedTouches || e.changedTouches.length !== 1) return;
+      const deltaX = e.changedTouches[0].clientX - touchStartX;
+      const deltaY = e.changedTouches[0].clientY - touchStartY;
+      const deltaTime = Date.now() - touchStartTime;
+
+      // Thresholds: quick horizontal swipe (< 750ms, >= 50px, predominantly horizontal)
+      if (deltaTime > 750) return;
+      if (Math.abs(deltaX) < 50 || Math.abs(deltaX) < Math.abs(deltaY) * 1.4) return;
+
+      const direction = deltaX > 0 ? 1 : -1; // 1 = swipe right (prev tab), -1 = swipe left (next tab)
+      if (touchTarget && touchTarget.closest && (touchTarget.closest('.accordion-detail-row') || touchTarget.closest('.scorecard-accordion-box'))) return;
+      if (isInsideHorizontallyScrollable(touchTarget, direction)) return;
+
+      const orderedTabs = getOrderedTabs();
+      const visibleTabs = orderedTabs.filter(t => !isTabHiddenOnMobile(t.id));
+      if (visibleTabs.length <= 1) return;
+
+      const currIdx = visibleTabs.findIndex(t => t.id === state.activeTab);
+      if (currIdx === -1) return;
+
+      if (direction === -1 && currIdx < visibleTabs.length - 1) {
+        // Swipe Left: advance to next tab
+        activateTab(visibleTabs[currIdx + 1].id);
+      } else if (direction === 1 && currIdx > 0) {
+        // Swipe Right: go back to previous tab
+        activateTab(visibleTabs[currIdx - 1].id);
+      }
+    }, { passive: true });
+
+    // Dynamic tab visibility responsive resize handler (ignore vertical toolbar resize on mobile scroll)
+    let lastWindowWidth = window.innerWidth;
     let resizeTimer = null;
     window.addEventListener('resize', () => {
+      if (window.innerWidth === lastWindowWidth) return;
+      lastWindowWidth = window.innerWidth;
       clearTimeout(resizeTimer);
       resizeTimer = setTimeout(() => {
         applyTabVisibility();
@@ -7814,11 +8287,36 @@
           state.leaderboardSortDir = state.leaderboardSortDir === 'desc' ? 'asc' : 'desc';
         } else {
           state.leaderboardSortCol = col;
-          // For 'pos' (lower rank = winner) and 'cut' (negative value = bigger cut),
-          // 1st click sorts smallest to largest (asc). Other columns sort largest to smallest (desc).
-          state.leaderboardSortDir = (col === 'cut' || col === 'pos') ? 'asc' : 'desc';
+          if (col === 'cut' || col === 'pos') {
+            state.leaderboardSortDir = 'asc';
+          } else if (col === 'total' || col === 'avg') {
+            state.leaderboardSortDir = (state.leaderboardScoreMode === 'gross' || state.leaderboardScoreMode === 'nett') ? 'asc' : 'desc';
+          } else {
+            state.leaderboardSortDir = 'desc';
+          }
         }
         renderLeaderboardView();
+      });
+    });
+
+    const weeklySortThs = document.querySelectorAll('#weekly-table th.sortable-th');
+    weeklySortThs.forEach(th => {
+      th.addEventListener('click', () => {
+        const col = th.getAttribute('data-sort');
+        if (!col) return;
+        if (state.weeklySortCol === col) {
+          state.weeklySortDir = state.weeklySortDir === 'desc' ? 'asc' : 'desc';
+        } else {
+          state.weeklySortCol = col;
+          if (col === 'pos' || col === 'cut') {
+            state.weeklySortDir = 'asc';
+          } else if (col === 'total') {
+            state.weeklySortDir = (state.weeklyScoreMode === 'gross' || state.weeklyScoreMode === 'nett') ? 'asc' : 'desc';
+          } else {
+            state.weeklySortDir = 'desc';
+          }
+        }
+        renderWeeklyView();
       });
     });
 
@@ -7911,9 +8409,38 @@
       });
     }
 
+    const leaderboardScoreModeChk = document.getElementById('leaderboard-score-mode');
+    if (leaderboardScoreModeChk) {
+      leaderboardScoreModeChk.addEventListener('click', (e) => {
+        e.preventDefault();
+        cycleLeaderboardScoreMode();
+      });
+    }
+
+    const lblLeaderboardScoreMode = document.getElementById('lbl-leaderboard-score-mode');
+    if (lblLeaderboardScoreMode) {
+      lblLeaderboardScoreMode.addEventListener('click', (e) => {
+        if (e.target !== leaderboardScoreModeChk) {
+          e.preventDefault();
+          cycleLeaderboardScoreMode();
+        }
+      });
+    }
+
     if (elements.weeklyShowGross) {
-      elements.weeklyShowGross.addEventListener('change', () => {
-        renderWeeklyView();
+      elements.weeklyShowGross.addEventListener('click', (e) => {
+        e.preventDefault();
+        cycleWeeklyScoreMode();
+      });
+    }
+
+    const lblWeeklyScoreMode = document.getElementById('lbl-weekly-score-mode');
+    if (lblWeeklyScoreMode) {
+      lblWeeklyScoreMode.addEventListener('click', (e) => {
+        if (e.target !== elements.weeklyShowGross) {
+          e.preventDefault();
+          cycleWeeklyScoreMode();
+        }
       });
     }
 
@@ -7995,12 +8522,6 @@
       });
     }
 
-    if (elements.magic2sHideNonLeague) {
-      elements.magic2sHideNonLeague.addEventListener('change', () => {
-        renderMagic2sView();
-      });
-    }
-
     if (elements.btnMagic2sPrev) {
       elements.btnMagic2sPrev.addEventListener('click', () => {
         const current = state.magic2sWeek || state.latestWeek;
@@ -8033,11 +8554,6 @@
 
 
     // Last Man Standing filters and settings
-    if (elements.lastmanFilterStatus) {
-      elements.lastmanFilterStatus.addEventListener('change', () => {
-        renderLastManView();
-      });
-    }
     if (elements.lastmanSearch) {
       elements.lastmanSearch.addEventListener('input', () => {
         renderLastManView();
@@ -8173,18 +8689,6 @@
     }
 
     // Winter League Cup controls (/cup)
-    if (elements.btnCupExit) {
-      elements.btnCupExit.addEventListener('click', () => {
-        if (window.location.pathname.endsWith('/cup') || window.location.pathname.endsWith('/cup/')) {
-          window.location.href = 'index.html';
-        } else {
-          history.replaceState(null, null, 'index.html');
-          activateTab('tab-weekly');
-          applyTabVisibility();
-        }
-      });
-    }
-
     if (elements.btnCupModeTable) {
       elements.btnCupModeTable.addEventListener('click', () => {
         if (state.cupSubView !== 'table') {
@@ -8221,52 +8725,41 @@
       });
     }
 
-    if (elements.btnCupPrev) {
-      elements.btnCupPrev.addEventListener('click', () => {
-        const cfg = state.cupConfig || DEFAULT_CUP_CONFIG;
-        const startWeek = (typeof cfg.startWeek === 'number' && cfg.startWeek >= 1) ? cfg.startWeek : 1;
-        if (state.cupWeek > startWeek) {
-          state.cupWeek -= 1;
-          if (elements.cupWeekSelect) elements.cupWeekSelect.value = state.cupWeek;
-          renderCupFixtures();
-        }
-      });
-    }
+    const getCupWeekBounds = () => {
+      const cfg = state.cupConfig || DEFAULT_CUP_CONFIG;
+      const startWeek = (typeof cfg.startWeek === 'number' && cfg.startWeek >= 1) ? cfg.startWeek : 1;
+      const groupWeeks = cfg.groupWeeks || 10;
+      return { startWeek, endWeek: startWeek + groupWeeks - 1 };
+    };
 
-    if (elements.btnCupNext) {
-      elements.btnCupNext.addEventListener('click', () => {
-        const cfg = state.cupConfig || DEFAULT_CUP_CONFIG;
-        const startWeek = (typeof cfg.startWeek === 'number' && cfg.startWeek >= 1) ? cfg.startWeek : 1;
-        const groupWeeks = cfg.groupWeeks || 10;
-        const endWeek = startWeek + groupWeeks - 1;
-        if (state.cupWeek < endWeek) {
-          state.cupWeek += 1;
-          if (elements.cupWeekSelect) elements.cupWeekSelect.value = state.cupWeek;
-          renderCupFixtures();
-        }
-      });
-    }
+    const setCupFixturesWeek = (nextWeek) => {
+      const { startWeek, endWeek } = getCupWeekBounds();
+      if (nextWeek >= startWeek && nextWeek <= endWeek) {
+        state.cupWeek = nextWeek;
+        renderCupFixtures();
+      }
+    };
 
-    if (elements.cupWeekSelect) {
-      elements.cupWeekSelect.addEventListener('change', (e) => {
-        const cfg = state.cupConfig || DEFAULT_CUP_CONFIG;
-        const startWeek = (typeof cfg.startWeek === 'number' && cfg.startWeek >= 1) ? cfg.startWeek : 1;
-        const groupWeeks = cfg.groupWeeks || 10;
-        const endWeek = startWeek + groupWeeks - 1;
-        const selected = parseInt(e.target.value, 10);
-        if (selected >= startWeek && selected <= endWeek) {
-          state.cupWeek = selected;
-          renderCupFixtures();
-        }
-      });
-    }
+    [elements.btnCupPrev, elements.btnCupDesktopPrev].filter(Boolean).forEach(btn => {
+      btn.addEventListener('click', () => setCupFixturesWeek(state.cupWeek - 1));
+    });
 
-    if (elements.cupPotSelect) {
-      elements.cupPotSelect.addEventListener('change', (e) => {
+    [elements.btnCupNext, elements.btnCupDesktopNext].filter(Boolean).forEach(btn => {
+      btn.addEventListener('click', () => setCupFixturesWeek(state.cupWeek + 1));
+    });
+
+    [elements.cupWeekSelect, elements.cupDesktopWeekSelect].filter(Boolean).forEach(sel => {
+      sel.addEventListener('change', (e) => {
+        setCupFixturesWeek(parseInt(e.target.value, 10));
+      });
+    });
+
+    [elements.cupPotSelect].filter(Boolean).forEach(sel => {
+      sel.addEventListener('change', (e) => {
         state.cupPotFilter = e.target.value;
         renderCupFixtures();
       });
-    }
+    });
 
     if (elements.cupBracketRoundSelect) {
       elements.cupBracketRoundSelect.addEventListener('change', (e) => {
@@ -8290,6 +8783,7 @@
       elements.cupSearch.addEventListener('input', () => {
         if (state.cupSubView === 'table') {
           renderCupStandings();
+          renderCupFixtures();
         } else if (state.cupSubView === 'fixtures') {
           renderCupFixtures();
         }
@@ -8329,15 +8823,37 @@
       }
     }
 
-    // Fixtures filter buttons
-    document.querySelectorAll('.fixtures-filter-btn').forEach(btn => {
-      btn.addEventListener('click', () => {
-        document.querySelectorAll('.fixtures-filter-btn').forEach(b => b.classList.remove('active'));
-        btn.classList.add('active');
-        state.fixturesFilter = btn.dataset.filter || 'all';
+    // Fixtures season toggle button
+    if (elements.btnFixturesSeasonToggle) {
+      elements.btnFixturesSeasonToggle.addEventListener('click', () => {
+        const nextSeason = state.fixturesSeason === 'winter' ? 'summer' : 'winter';
+        state.fixturesSeason = nextSeason;
+        if (nextSeason === 'summer') {
+          state.fixturesDayFilter = 'Saturday';
+        }
         renderFixturesView();
       });
-    });
+    }
+
+    // Fixtures status toggle button (FUTURE ↔ COMPLETED)
+    if (elements.btnFixturesStatusToggle) {
+      elements.btnFixturesStatusToggle.addEventListener('click', () => {
+        state.fixturesFilter = (state.fixturesFilter === 'completed') ? 'upcoming' : 'completed';
+        renderFixturesView();
+      });
+    }
+
+    // Fixtures day cycle button (SATURDAY ➔ WEDNESDAY ➔ OTHER ➔ ALL DAYS)
+    if (elements.btnFixturesDayToggle) {
+      elements.btnFixturesDayToggle.addEventListener('click', () => {
+        if ((state.fixturesSeason || 'winter') === 'winter') return;
+        const cycle = ['Saturday', 'Wednesday', 'other', 'all'];
+        const currentIdx = cycle.indexOf(state.fixturesDayFilter);
+        const nextIdx = (currentIdx === -1) ? 0 : (currentIdx + 1) % cycle.length;
+        state.fixturesDayFilter = cycle[nextIdx];
+        renderFixturesView();
+      });
+    }
 
     // Fixtures search input
     if (elements.fixturesSearch) {

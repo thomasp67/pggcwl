@@ -1,180 +1,1643 @@
 {
-  "competitionName": "Winter Season Fixtures",
-  "description": "Port Glasgow Golf Club Winter Season 2026/27 Fixtures Schedule",
-  "totalWeeks": 20,
-  "fixtures": [
-    {
-      "week": 1,
-      "name": "Winter Sweep #1",
-      "date": "31 Oct 26 - 01 Nov 26",
-      "format": "Stableford",
-      "status": "completed",
-      "winner": ""
-    },
-    {
-      "week": 2,
-      "name": "Winter Sweep #2",
-      "date": "07 Nov 26 - 08 Nov 26",
-      "format": "Stableford",
-      "status": "completed",
-      "winner": ""
-    },
-    {
-      "week": 3,
-      "name": "Winter Sweep #3",
-      "date": "14 Nov 26 - 15 Nov 26",
-      "format": "Stableford • Matchplay",
-      "cupStage": "Cup: Round 1 (Group Stage)",
-      "status": "upcoming",
-      "winner": ""
-    },
-    {
-      "week": 4,
-      "name": "Winter Sweep #4",
-      "date": "21 Nov 26 - 22 Nov 26",
-      "format": "Stableford • Matchplay",
-      "cupStage": "Cup: Round 2 (Group Stage)",
-      "status": "upcoming",
-      "winner": ""
-    },
-    {
-      "week": 5,
-      "name": "Winter Sweep #5",
-      "date": "28 Nov 26 - 29 Nov 26",
-      "format": "Stableford • Matchplay",
-      "cupStage": "Cup: Round 3 (Group Stage)",
-      "status": "upcoming",
-      "winner": ""
-    },
-    {
-      "week": 6,
-      "name": "Winter Sweep #6",
-      "date": "05 Dec 26 - 06 Dec 26",
-      "format": "Stableford • Matchplay",
-      "cupStage": "Cup: Round 4 (Group Stage)",
-      "status": "upcoming",
-      "winner": ""
-    },
-    {
-      "week": 7,
-      "name": "Winter Sweep #7",
-      "date": "12 Dec 26 - 13 Dec 26",
-      "format": "Stableford • Matchplay",
-      "cupStage": "Cup: Round 5 (Group Stage)",
-      "status": "upcoming",
-      "winner": ""
-    },
-    {
-      "week": 8,
-      "name": "Winter Sweep #8",
-      "date": "19 Dec 26 - 20 Dec 26",
-      "format": "Stableford • Matchplay",
-      "cupStage": "Cup: Round 6 (Group Stage)",
-      "status": "upcoming",
-      "winner": ""
-    },
-    {
-      "week": 9,
-      "name": "Winter Sweep #9",
-      "date": "26 Dec 26 - 27 Dec 26",
-      "format": "Stableford • Matchplay",
-      "cupStage": "Cup: Round 7 (Group Stage)",
-      "status": "upcoming",
-      "winner": ""
-    },
-    {
-      "week": 10,
-      "name": "Winter Sweep #10",
-      "date": "02 Jan 27 - 03 Jan 27",
-      "format": "Stableford • Matchplay",
-      "cupStage": "Cup: Round 8 (Group Stage)",
-      "status": "upcoming",
-      "winner": ""
-    },
-    {
-      "week": 11,
-      "name": "Winter Sweep #11",
-      "date": "09 Jan 27 - 10 Jan 27",
-      "format": "Stableford • Matchplay",
-      "cupStage": "Cup: Round 9 (Group Stage)",
-      "status": "upcoming",
-      "winner": ""
-    },
-    {
-      "week": 12,
-      "name": "Winter Sweep #12",
-      "date": "16 Jan 27 - 17 Jan 27",
-      "format": "Stableford • Matchplay",
-      "cupStage": "Cup: Round of 16",
-      "status": "upcoming",
-      "winner": ""
-    },
-    {
-      "week": 13,
-      "name": "Winter Sweep #13",
-      "date": "23 Jan 27 - 24 Jan 27",
-      "format": "Stableford • Matchplay",
-      "cupStage": "Cup: Quarter-Finals",
-      "status": "upcoming",
-      "winner": ""
-    },
-    {
-      "week": 14,
-      "name": "Winter Sweep #14",
-      "date": "30 Jan 27 - 31 Jan 27",
-      "format": "Stableford • Matchplay",
-      "cupStage": "Cup: Semi-Finals",
-      "status": "upcoming",
-      "winner": ""
-    },
-    {
-      "week": 15,
-      "name": "Winter Sweep #15",
-      "date": "06 Feb 27 - 07 Feb 27",
-      "format": "Stableford • Matchplay",
-      "cupStage": "Cup: Final",
-      "status": "upcoming",
-      "winner": ""
-    },
-    {
-      "week": 16,
-      "name": "Winter Sweep #16",
-      "date": "13 Feb 27 - 14 Feb 27",
-      "format": "Stableford",
-      "status": "upcoming",
-      "winner": ""
-    },
-    {
-      "week": 17,
-      "name": "Winter Sweep #17",
-      "date": "20 Feb 27 - 21 Feb 27",
-      "format": "Stableford",
-      "status": "upcoming",
-      "winner": ""
-    },
-    {
-      "week": 18,
-      "name": "Winter Sweep #18",
-      "date": "27 Feb 27 - 28 Feb 27",
-      "format": "Stableford",
-      "status": "upcoming",
-      "winner": ""
-    },
-    {
-      "week": 19,
-      "name": "Winter Sweep #19",
-      "date": "06 Mar 27 - 07 Mar 27",
-      "format": "Stableford",
-      "status": "upcoming",
-      "winner": ""
-    },
-    {
-      "week": 20,
-      "name": "Winter Sweep #20",
-      "date": "13 Mar 27 - 14 Mar 27",
-      "format": "Stableford",
-      "status": "upcoming",
-      "winner": ""
-    }
-  ]
+    "competitionName": "Port Glasgow Golf Club Fixtures",
+    "description": "Port Glasgow Golf Club 2026/27 Winter & 2027 Summer Season Fixtures Schedule",
+    "totalWinterWeeks": 20,
+    "totalSummerWeeks": 32,
+    "totalFixtures": 91,
+    "fixtures": [
+        {
+            "week": 1,
+            "season": "winter",
+            "day": "Weekend",
+            "name": "Winter Sweep #1",
+            "date": "31 Oct 26 - 01 Nov 26",
+            "format": "Stableford",
+            "competitions": [
+                {
+                    "name": "Winter Sweep #1",
+                    "format": "Stableford"
+                }
+            ],
+            "status": "completed",
+            "winner": ""
+        },
+        {
+            "week": 2,
+            "season": "winter",
+            "day": "Weekend",
+            "name": "Winter Sweep #2",
+            "date": "07 Nov 26 - 08 Nov 26",
+            "format": "Stableford",
+            "competitions": [
+                {
+                    "name": "Winter Sweep #2",
+                    "format": "Stableford"
+                }
+            ],
+            "status": "completed",
+            "winner": ""
+        },
+        {
+            "week": 3,
+            "season": "winter",
+            "day": "Weekend",
+            "name": "Winter Sweep #3",
+            "date": "14 Nov 26 - 15 Nov 26",
+            "format": "Stableford • Matchplay",
+            "cupStage": "Cup Group Stage 1",
+            "competitions": [
+                {
+                    "name": "Winter Sweep #3",
+                    "format": "Stableford"
+                },
+                {
+                    "name": "Cup Group Stage 1",
+                    "format": "Matchplay",
+                    "isCup": true
+                }
+            ],
+            "status": "upcoming",
+            "winner": ""
+        },
+        {
+            "week": 4,
+            "season": "winter",
+            "day": "Weekend",
+            "name": "Winter Sweep #4",
+            "date": "21 Nov 26 - 22 Nov 26",
+            "format": "Stableford • Matchplay",
+            "cupStage": "Cup Group Stage 2",
+            "competitions": [
+                {
+                    "name": "Winter Sweep #4",
+                    "format": "Stableford"
+                },
+                {
+                    "name": "Cup Group Stage 2",
+                    "format": "Matchplay",
+                    "isCup": true
+                }
+            ],
+            "status": "upcoming",
+            "winner": ""
+        },
+        {
+            "week": 5,
+            "season": "winter",
+            "day": "Weekend",
+            "name": "Winter Sweep #5",
+            "date": "28 Nov 26 - 29 Nov 26",
+            "format": "Stableford • Matchplay",
+            "cupStage": "Cup Group Stage 3",
+            "competitions": [
+                {
+                    "name": "Winter Sweep #5",
+                    "format": "Stableford"
+                },
+                {
+                    "name": "Cup Group Stage 3",
+                    "format": "Matchplay",
+                    "isCup": true
+                }
+            ],
+            "status": "upcoming",
+            "winner": ""
+        },
+        {
+            "week": 6,
+            "season": "winter",
+            "day": "Weekend",
+            "name": "Winter Sweep #6",
+            "date": "05 Dec 26 - 06 Dec 26",
+            "format": "Stableford • Matchplay",
+            "cupStage": "Cup Group Stage 4",
+            "competitions": [
+                {
+                    "name": "Winter Sweep #6",
+                    "format": "Stableford"
+                },
+                {
+                    "name": "Cup Group Stage 4",
+                    "format": "Matchplay",
+                    "isCup": true
+                }
+            ],
+            "status": "upcoming",
+            "winner": ""
+        },
+        {
+            "week": 7,
+            "season": "winter",
+            "day": "Weekend",
+            "name": "Winter Sweep #7",
+            "date": "12 Dec 26 - 13 Dec 26",
+            "format": "Stableford • Matchplay",
+            "cupStage": "Cup Group Stage 5",
+            "competitions": [
+                {
+                    "name": "Winter Sweep #7",
+                    "format": "Stableford"
+                },
+                {
+                    "name": "Cup Group Stage 5",
+                    "format": "Matchplay",
+                    "isCup": true
+                }
+            ],
+            "status": "upcoming",
+            "winner": ""
+        },
+        {
+            "week": 8,
+            "season": "winter",
+            "day": "Weekend",
+            "name": "Winter Sweep #8",
+            "date": "19 Dec 26 - 20 Dec 26",
+            "format": "Stableford • Matchplay",
+            "cupStage": "Cup Group Stage 6",
+            "competitions": [
+                {
+                    "name": "Winter Sweep #8",
+                    "format": "Stableford"
+                },
+                {
+                    "name": "Cup Group Stage 6",
+                    "format": "Matchplay",
+                    "isCup": true
+                }
+            ],
+            "status": "upcoming",
+            "winner": ""
+        },
+        {
+            "week": 9,
+            "season": "winter",
+            "day": "Weekend",
+            "name": "Winter Sweep #9",
+            "date": "26 Dec 26 - 27 Dec 26",
+            "format": "Stableford • Matchplay",
+            "cupStage": "Cup Group Stage 7",
+            "competitions": [
+                {
+                    "name": "Winter Sweep #9",
+                    "format": "Stableford"
+                },
+                {
+                    "name": "Cup Group Stage 7",
+                    "format": "Matchplay",
+                    "isCup": true
+                }
+            ],
+            "status": "upcoming",
+            "winner": ""
+        },
+        {
+            "week": 10,
+            "season": "winter",
+            "day": "Weekend",
+            "name": "Winter Sweep #10",
+            "date": "02 Jan 27 - 03 Jan 27",
+            "format": "Stableford • Matchplay",
+            "cupStage": "Cup Group Stage 8",
+            "competitions": [
+                {
+                    "name": "Winter Sweep #10",
+                    "format": "Stableford"
+                },
+                {
+                    "name": "Cup Group Stage 8",
+                    "format": "Matchplay",
+                    "isCup": true
+                }
+            ],
+            "status": "upcoming",
+            "winner": ""
+        },
+        {
+            "week": 11,
+            "season": "winter",
+            "day": "Weekend",
+            "name": "Winter Sweep #11",
+            "date": "09 Jan 27 - 10 Jan 27",
+            "format": "Stableford • Matchplay",
+            "cupStage": "Cup Group Stage 9",
+            "competitions": [
+                {
+                    "name": "Winter Sweep #11",
+                    "format": "Stableford"
+                },
+                {
+                    "name": "Cup Group Stage 9",
+                    "format": "Matchplay",
+                    "isCup": true
+                }
+            ],
+            "status": "upcoming",
+            "winner": ""
+        },
+        {
+            "week": 12,
+            "season": "winter",
+            "day": "Weekend",
+            "name": "Winter Sweep #12",
+            "date": "16 Jan 27 - 17 Jan 27",
+            "format": "Stableford • Matchplay",
+            "cupStage": "Cup: Round of 16",
+            "competitions": [
+                {
+                    "name": "Winter Sweep #12",
+                    "format": "Stableford"
+                },
+                {
+                    "name": "Cup: Round of 16",
+                    "format": "Matchplay",
+                    "isCup": true,
+                    "isKnockout": true
+                }
+            ],
+            "status": "upcoming",
+            "winner": ""
+        },
+        {
+            "week": 13,
+            "season": "winter",
+            "day": "Weekend",
+            "name": "Winter Sweep #13",
+            "date": "23 Jan 27 - 24 Jan 27",
+            "format": "Stableford • Matchplay",
+            "cupStage": "Cup: Quarter-Finals",
+            "competitions": [
+                {
+                    "name": "Winter Sweep #13",
+                    "format": "Stableford"
+                },
+                {
+                    "name": "Cup: Quarter-Finals",
+                    "format": "Matchplay",
+                    "isCup": true,
+                    "isKnockout": true
+                }
+            ],
+            "status": "upcoming",
+            "winner": ""
+        },
+        {
+            "week": 14,
+            "season": "winter",
+            "day": "Weekend",
+            "name": "Winter Sweep #14",
+            "date": "30 Jan 27 - 31 Jan 27",
+            "format": "Stableford • Matchplay",
+            "cupStage": "Cup: Semi-Finals",
+            "competitions": [
+                {
+                    "name": "Winter Sweep #14",
+                    "format": "Stableford"
+                },
+                {
+                    "name": "Cup: Semi-Finals",
+                    "format": "Matchplay",
+                    "isCup": true,
+                    "isKnockout": true
+                }
+            ],
+            "status": "upcoming",
+            "winner": ""
+        },
+        {
+            "week": 15,
+            "season": "winter",
+            "day": "Weekend",
+            "name": "Winter Sweep #15",
+            "date": "06 Feb 27 - 07 Feb 27",
+            "format": "Stableford • Matchplay",
+            "cupStage": "Cup: Final",
+            "competitions": [
+                {
+                    "name": "Winter Sweep #15",
+                    "format": "Stableford"
+                },
+                {
+                    "name": "Cup: Final",
+                    "format": "Matchplay",
+                    "isCup": true,
+                    "isKnockout": true
+                }
+            ],
+            "status": "upcoming",
+            "winner": ""
+        },
+        {
+            "week": 16,
+            "season": "winter",
+            "day": "Weekend",
+            "name": "Winter Sweep #16",
+            "date": "13 Feb 27 - 14 Feb 27",
+            "format": "Stableford",
+            "competitions": [
+                {
+                    "name": "Winter Sweep #16",
+                    "format": "Stableford"
+                }
+            ],
+            "status": "upcoming",
+            "winner": ""
+        },
+        {
+            "week": 17,
+            "season": "winter",
+            "day": "Weekend",
+            "name": "Winter Sweep #17",
+            "date": "20 Feb 27 - 21 Feb 27",
+            "format": "Stableford",
+            "competitions": [
+                {
+                    "name": "Winter Sweep #17",
+                    "format": "Stableford"
+                }
+            ],
+            "status": "upcoming",
+            "winner": ""
+        },
+        {
+            "week": 18,
+            "season": "winter",
+            "day": "Weekend",
+            "name": "Winter Sweep #18",
+            "date": "27 Feb 27 - 28 Feb 27",
+            "format": "Stableford",
+            "competitions": [
+                {
+                    "name": "Winter Sweep #18",
+                    "format": "Stableford"
+                }
+            ],
+            "status": "upcoming",
+            "winner": ""
+        },
+        {
+            "week": 19,
+            "season": "winter",
+            "day": "Weekend",
+            "name": "Winter Sweep #19",
+            "date": "06 Mar 27 - 07 Mar 27",
+            "format": "Stableford",
+            "competitions": [
+                {
+                    "name": "Winter Sweep #19",
+                    "format": "Stableford"
+                }
+            ],
+            "status": "upcoming",
+            "winner": ""
+        },
+        {
+            "week": 20,
+            "season": "winter",
+            "day": "Weekend",
+            "name": "Winter Sweep #20",
+            "date": "13 Mar 27 - 14 Mar 27",
+            "format": "Stableford",
+            "competitions": [
+                {
+                    "name": "Winter Sweep #20",
+                    "format": "Stableford"
+                }
+            ],
+            "status": "upcoming",
+            "winner": ""
+        },
+        {
+            "week": 1,
+            "season": "summer",
+            "name": "SEASON OPENER",
+            "date": "20 Mar 27",
+            "day": "Saturday",
+            "format": "Texas Scramble",
+            "competitions": [
+                {
+                    "name": "SEASON OPENER",
+                    "format": "Texas Scramble"
+                }
+            ],
+            "status": "upcoming",
+            "winner": ""
+        },
+        {
+            "week": 2,
+            "season": "summer",
+            "name": "4 MAN TEAM EVENT",
+            "date": "27 Mar 27",
+            "day": "Saturday",
+            "format": "Team (1/2/3)",
+            "competitions": [
+                {
+                    "name": "4 MAN TEAM EVENT",
+                    "format": "Team (1/2/3)"
+                }
+            ],
+            "status": "upcoming",
+            "winner": ""
+        },
+        {
+            "week": 3,
+            "season": "summer",
+            "name": "EVAN CONWAY TROPHY",
+            "date": "03 Apr 27",
+            "day": "Saturday",
+            "format": "Nett Strokeplay",
+            "competitions": [
+                {
+                    "name": "EVAN CONWAY TROPHY",
+                    "format": "Nett Strokeplay"
+                }
+            ],
+            "status": "upcoming",
+            "winner": ""
+        },
+        {
+            "week": 3,
+            "season": "summer",
+            "name": "M&H TROPHY Q1",
+            "date": "07 Apr 27",
+            "day": "Wednesday",
+            "format": "Nett Strokeplay",
+            "competitions": [
+                {
+                    "name": "M&H TROPHY Q1",
+                    "format": "Nett Strokeplay"
+                }
+            ],
+            "status": "upcoming",
+            "winner": ""
+        },
+        {
+            "week": 4,
+            "season": "summer",
+            "name": "BIRKMYRE BOWL • GALBRAITH QUALIFIER #1",
+            "date": "10 Apr 27",
+            "day": "Saturday",
+            "format": "Nett Strokeplay",
+            "competitions": [
+                {
+                    "name": "BIRKMYRE BOWL",
+                    "format": "Nett Strokeplay"
+                },
+                {
+                    "name": "GALBRAITH Q1",
+                    "format": "Nett Strokeplay"
+                }
+            ],
+            "status": "upcoming",
+            "winner": ""
+        },
+        {
+            "week": 4,
+            "season": "summer",
+            "name": "MASTERS CUP DAY",
+            "date": "11 Apr 27",
+            "day": "Sunday",
+            "format": "Nett Strokeplay",
+            "competitions": [
+                {
+                    "name": "MASTERS CUP DAY",
+                    "format": "Nett Strokeplay"
+                }
+            ],
+            "status": "upcoming",
+            "winner": ""
+        },
+        {
+            "week": 4,
+            "season": "summer",
+            "name": "R.E.L MERIT 1",
+            "date": "14 Apr 27",
+            "day": "Wednesday",
+            "format": "Nett Strokeplay",
+            "competitions": [
+                {
+                    "name": "R.E.L MERIT 1",
+                    "format": "Nett Strokeplay"
+                }
+            ],
+            "status": "upcoming",
+            "winner": ""
+        },
+        {
+            "week": 5,
+            "season": "summer",
+            "name": "MEDAL",
+            "date": "17 Apr 27",
+            "day": "Saturday",
+            "format": "Nett Strokeplay",
+            "competitions": [
+                {
+                    "name": "MEDAL",
+                    "format": "Nett Strokeplay"
+                },
+                {
+                    "name": "TOMMY LOW MEMORIAL",
+                    "format": "Nett Strokeplay"
+                }
+            ],
+            "status": "upcoming",
+            "winner": ""
+        },
+        {
+            "week": 5,
+            "season": "summer",
+            "name": "R.E.L MERIT 2",
+            "date": "21 Apr 27",
+            "day": "Wednesday",
+            "format": "Nett Strokeplay",
+            "competitions": [
+                {
+                    "name": "R.E.L MERIT 2",
+                    "format": "Nett Strokeplay"
+                }
+            ],
+            "status": "upcoming",
+            "winner": ""
+        },
+        {
+            "week": 6,
+            "season": "summer",
+            "name": "MEDAL",
+            "date": "24 Apr 27",
+            "day": "Saturday",
+            "format": "Nett Strokeplay",
+            "competitions": [
+                {
+                    "name": "MEDAL",
+                    "format": "Nett Strokeplay"
+                },
+                {
+                    "name": "CAPTAINS CUP",
+                    "format": "Nett Strokeplay"
+                },
+                {
+                    "name": "GALBRAITH Q2",
+                    "format": "Nett Strokeplay"
+                }
+            ],
+            "status": "upcoming",
+            "winner": ""
+        },
+        {
+            "week": 6,
+            "season": "summer",
+            "name": "R.E.L MERIT 3",
+            "date": "28 Apr 27",
+            "day": "Wednesday",
+            "format": "Nett Strokeplay",
+            "competitions": [
+                {
+                    "name": "R.E.L MERIT 3",
+                    "format": "Nett Strokeplay"
+                }
+            ],
+            "status": "upcoming",
+            "winner": ""
+        },
+        {
+            "week": 7,
+            "season": "summer",
+            "name": "ROY STEEL MEMORIAL",
+            "date": "01 May 27",
+            "day": "Saturday",
+            "format": "Nett Strokeplay",
+            "competitions": [
+                {
+                    "name": "ROY STEEL MEMORIAL",
+                    "format": "Nett Strokeplay"
+                }
+            ],
+            "status": "upcoming",
+            "winner": ""
+        },
+        {
+            "week": 7,
+            "season": "summer",
+            "name": "WINTER LEAGUE DAY OUT",
+            "date": "02 May 27",
+            "day": "Sunday",
+            "format": "Texas Scramble",
+            "competitions": [
+                {
+                    "name": "WINTER LEAGUE DAY OUT",
+                    "format": "Texas Scramble"
+                }
+            ],
+            "status": "upcoming",
+            "winner": ""
+        },
+        {
+            "week": 7,
+            "season": "summer",
+            "name": "M&H TROPHY Q2",
+            "date": "05 May 27",
+            "day": "Wednesday",
+            "format": "Nett Strokeplay",
+            "competitions": [
+                {
+                    "name": "M&H TROPHY Q2",
+                    "format": "Nett Strokeplay"
+                }
+            ],
+            "status": "upcoming",
+            "winner": ""
+        },
+        {
+            "week": 8,
+            "season": "summer",
+            "name": "⭐ CHAMPIONSHIP Q1",
+            "date": "08 May 27",
+            "day": "Saturday",
+            "format": "Nett Strokeplay",
+            "competitions": [
+                {
+                    "name": "⭐ CHAMPIONSHIP Q1",
+                    "format": "Nett Strokeplay"
+                },
+                {
+                    "name": "GALBRAITH Q3",
+                    "format": "Nett Strokeplay"
+                },
+                {
+                    "name": "ROBERT WARD QUALIFIER",
+                    "format": "Nett Strokeplay"
+                },
+                {
+                    "name": "SENIORS MATCHPLAY QUALIFIER",
+                    "format": "Nett Strokeplay"
+                }
+            ],
+            "status": "upcoming",
+            "winner": ""
+        },
+        {
+            "week": 8,
+            "season": "summer",
+            "name": "R.E.L MERIT 4",
+            "date": "12 May 27",
+            "day": "Wednesday",
+            "format": "Nett Strokeplay",
+            "competitions": [
+                {
+                    "name": "R.E.L MERIT 4",
+                    "format": "Nett Strokeplay"
+                }
+            ],
+            "status": "upcoming",
+            "winner": ""
+        },
+        {
+            "week": 9,
+            "season": "summer",
+            "name": "TOMMY HENDERSON MEMORIAL TROPHY (STABLEFORD)",
+            "date": "15 May 27",
+            "day": "Saturday",
+            "format": "Stableford",
+            "competitions": [
+                {
+                    "name": "TOMMY HENDERSON TROPHY",
+                    "format": "Stableford"
+                }
+            ],
+            "status": "upcoming",
+            "winner": ""
+        },
+        {
+            "week": 9,
+            "season": "summer",
+            "name": "R.E.L MERIT 5",
+            "date": "19 May 27",
+            "day": "Wednesday",
+            "format": "Nett Strokeplay",
+            "competitions": [
+                {
+                    "name": "R.E.L MERIT 5",
+                    "format": "Nett Strokeplay"
+                }
+            ],
+            "status": "upcoming",
+            "winner": ""
+        },
+        {
+            "week": 10,
+            "season": "summer",
+            "name": "MEDAL",
+            "date": "22 May 27",
+            "day": "Saturday",
+            "format": "Nett Strokeplay",
+            "competitions": [
+                {
+                    "name": "MEDAL",
+                    "format": "Nett Strokeplay"
+                },
+                {
+                    "name": "QUEENS JUBILEE SHIELD",
+                    "format": "Nett Strokeplay"
+                }
+            ],
+            "status": "upcoming",
+            "winner": ""
+        },
+        {
+            "week": 10,
+            "season": "summer",
+            "name": "MEMBER & GUESTS SCRAMBLE",
+            "date": "23 May 27",
+            "day": "Sunday",
+            "format": "Texas Scramble",
+            "competitions": [
+                {
+                    "name": "MEMBER & GUESTS SCRAMBLE",
+                    "format": "Texas Scramble"
+                }
+            ],
+            "status": "upcoming",
+            "winner": ""
+        },
+        {
+            "week": 10,
+            "season": "summer",
+            "name": "R.E.L MERIT 6",
+            "date": "26 May 27",
+            "day": "Wednesday",
+            "format": "Nett Strokeplay",
+            "competitions": [
+                {
+                    "name": "R.E.L MERIT 6",
+                    "format": "Nett Strokeplay"
+                }
+            ],
+            "status": "upcoming",
+            "winner": ""
+        },
+        {
+            "week": 11,
+            "season": "summer",
+            "name": "HUGH FERRIS TROPHY • CLUB CHAMPIONSHIP QUALIFIER 2 • MEDAL",
+            "date": "29 May 27",
+            "day": "Saturday",
+            "format": "Nett Strokeplay",
+            "competitions": [
+                {
+                    "name": "MEDAL",
+                    "format": "Nett Strokeplay"
+                },
+                {
+                    "name": "⭐ CHAMPIONSHIP Q2",
+                    "format": "Nett Strokeplay"
+                },
+                {
+                    "name": "HUGH FERRIS TROPHY",
+                    "format": "Nett Strokeplay"
+                }
+            ],
+            "status": "upcoming",
+            "winner": ""
+        },
+        {
+            "week": 11,
+            "season": "summer",
+            "name": "M&H TROPHY Q3",
+            "date": "02 Jun 27",
+            "day": "Wednesday",
+            "format": "Nett Strokeplay",
+            "competitions": [
+                {
+                    "name": "M&H TROPHY Q3",
+                    "format": "Nett Strokeplay"
+                }
+            ],
+            "status": "upcoming",
+            "winner": ""
+        },
+        {
+            "week": 11,
+            "season": "summer",
+            "name": "PORT GLASGOW GOLF CLUB SENIORS OPEN",
+            "date": "04 Jun 27",
+            "day": "Friday",
+            "format": "Nett Strokeplay",
+            "competitions": [
+                {
+                    "name": "PORT GLASGOW GOLF CLUB SENIORS OPEN",
+                    "format": "Nett Strokeplay"
+                }
+            ],
+            "status": "upcoming",
+            "winner": ""
+        },
+        {
+            "week": 12,
+            "season": "summer",
+            "name": "TOMMY HARWOOD TROPHY",
+            "date": "05 Jun 27",
+            "day": "Saturday",
+            "format": "Nett Strokeplay",
+            "competitions": [
+                {
+                    "name": "TOMMY HARWOOD TROPHY",
+                    "format": "Nett Strokeplay"
+                }
+            ],
+            "status": "upcoming",
+            "winner": ""
+        },
+        {
+            "week": 12,
+            "season": "summer",
+            "name": "R.E.L MERIT 7",
+            "date": "09 Jun 27",
+            "day": "Wednesday",
+            "format": "Nett Strokeplay",
+            "competitions": [
+                {
+                    "name": "R.E.L MERIT 7",
+                    "format": "Nett Strokeplay"
+                }
+            ],
+            "status": "upcoming",
+            "winner": ""
+        },
+        {
+            "week": 13,
+            "season": "summer",
+            "name": "TBA",
+            "date": "12 Jun 27",
+            "day": "Saturday",
+            "format": "Course Open",
+            "competitions": [
+                {
+                    "name": "TBA",
+                    "format": "Course Open"
+                }
+            ],
+            "status": "upcoming",
+            "winner": ""
+        },
+        {
+            "week": 13,
+            "season": "summer",
+            "name": "R.E.L MERIT 8",
+            "date": "16 Jun 27",
+            "day": "Wednesday",
+            "format": "Nett Strokeplay",
+            "competitions": [
+                {
+                    "name": "R.E.L MERIT 8",
+                    "format": "Nett Strokeplay"
+                }
+            ],
+            "status": "upcoming",
+            "winner": ""
+        },
+        {
+            "week": 14,
+            "season": "summer",
+            "name": "MEDAL",
+            "date": "19 Jun 27",
+            "day": "Saturday",
+            "format": "Nett Strokeplay",
+            "competitions": [
+                {
+                    "name": "MEDAL",
+                    "format": "Nett Strokeplay"
+                },
+                {
+                    "name": "⭐ CHAMPIONSHIP Q3",
+                    "format": "Nett Strokeplay"
+                },
+                {
+                    "name": "DENNIS GREER TROPHY",
+                    "format": "Nett Strokeplay"
+                }
+            ],
+            "status": "upcoming",
+            "winner": ""
+        },
+        {
+            "week": 14,
+            "season": "summer",
+            "name": "BAXTER TROPHY OPEN",
+            "date": "20 Jun 27",
+            "day": "Sunday",
+            "format": "Nett Strokeplay",
+            "competitions": [
+                {
+                    "name": "BAXTER TROPHY OPEN",
+                    "format": "Nett Strokeplay"
+                }
+            ],
+            "status": "upcoming",
+            "winner": ""
+        },
+        {
+            "week": 14,
+            "season": "summer",
+            "name": "R.E.L MERIT 9",
+            "date": "23 Jun 27",
+            "day": "Wednesday",
+            "format": "Nett Strokeplay",
+            "competitions": [
+                {
+                    "name": "R.E.L MERIT 9",
+                    "format": "Nett Strokeplay"
+                }
+            ],
+            "status": "upcoming",
+            "winner": ""
+        },
+        {
+            "week": 15,
+            "season": "summer",
+            "name": "MEDAL",
+            "date": "26 Jun 27",
+            "day": "Saturday",
+            "format": "Nett Strokeplay",
+            "competitions": [
+                {
+                    "name": "MEDAL",
+                    "format": "Nett Strokeplay"
+                },
+                {
+                    "name": "WILLIE KELLY TROPHY",
+                    "format": "Nett Strokeplay"
+                }
+            ],
+            "status": "upcoming",
+            "winner": ""
+        },
+        {
+            "week": 15,
+            "season": "summer",
+            "name": "R.E.L MERIT 10",
+            "date": "30 Jun 27",
+            "day": "Wednesday",
+            "format": "Nett Strokeplay",
+            "competitions": [
+                {
+                    "name": "R.E.L MERIT 10",
+                    "format": "Nett Strokeplay"
+                }
+            ],
+            "status": "upcoming",
+            "winner": ""
+        },
+        {
+            "week": 16,
+            "season": "summer",
+            "name": "⭐ CHAMPIONSHIP Q4",
+            "date": "03 Jul 27",
+            "day": "Saturday",
+            "format": "Nett Strokeplay",
+            "competitions": [
+                {
+                    "name": "⭐ CHAMPIONSHIP Q4",
+                    "format": "Nett Strokeplay"
+                },
+                {
+                    "name": "🥇MEDALS FINALS DAY",
+                    "format": "Nett Strokeplay"
+                }
+            ],
+            "status": "upcoming",
+            "winner": ""
+        },
+        {
+            "week": 16,
+            "season": "summer",
+            "name": "M&H TROPHY Q4",
+            "date": "07 Jul 27",
+            "day": "Wednesday",
+            "format": "Nett Strokeplay",
+            "competitions": [
+                {
+                    "name": "M&H TROPHY Q4",
+                    "format": "Nett Strokeplay"
+                }
+            ],
+            "status": "upcoming",
+            "winner": ""
+        },
+        {
+            "week": 17,
+            "season": "summer",
+            "name": "AF MCCLOY MEMORIAL",
+            "date": "10 Jul 27",
+            "day": "Saturday",
+            "format": "Stableford",
+            "competitions": [
+                {
+                    "name": "AF MCCLOY MEMORIAL",
+                    "format": "Stableford"
+                }
+            ],
+            "status": "upcoming",
+            "winner": ""
+        },
+        {
+            "week": 17,
+            "season": "summer",
+            "name": "R.E.L MERIT 11",
+            "date": "14 Jul 27",
+            "day": "Wednesday",
+            "format": "Nett Strokeplay",
+            "competitions": [
+                {
+                    "name": "R.E.L MERIT 11",
+                    "format": "Nett Strokeplay"
+                }
+            ],
+            "status": "upcoming",
+            "winner": ""
+        },
+        {
+            "week": 18,
+            "season": "summer",
+            "name": "MEDAL",
+            "date": "17 Jul 27",
+            "day": "Saturday",
+            "format": "Nett Strokeplay",
+            "competitions": [
+                {
+                    "name": "MEDAL",
+                    "format": "Nett Strokeplay"
+                },
+                {
+                    "name": "⭐ CHAMPIONSHIP Q5",
+                    "format": "Nett Strokeplay"
+                },
+                {
+                    "name": "DONALD SMITH R1",
+                    "format": "Nett Strokeplay"
+                }
+            ],
+            "status": "upcoming",
+            "winner": ""
+        },
+        {
+            "week": 18,
+            "season": "summer",
+            "name": "R.E.L MERIT 12",
+            "date": "21 Jul 27",
+            "day": "Wednesday",
+            "format": "Nett Strokeplay",
+            "competitions": [
+                {
+                    "name": "R.E.L MERIT 12",
+                    "format": "Nett Strokeplay"
+                }
+            ],
+            "status": "upcoming",
+            "winner": ""
+        },
+        {
+            "week": 19,
+            "season": "summer",
+            "name": "MEDAL",
+            "date": "24 Jul 27",
+            "day": "Saturday",
+            "format": "Nett Strokeplay",
+            "competitions": [
+                {
+                    "name": "MEDAL",
+                    "format": "Nett Strokeplay"
+                },
+                {
+                    "name": "MURRAY WATT MEMORIAL",
+                    "format": "Nett Strokeplay"
+                }
+            ],
+            "status": "upcoming",
+            "winner": ""
+        },
+        {
+            "week": 19,
+            "season": "summer",
+            "name": "RAMZA DAY",
+            "date": "25 Jul 27",
+            "day": "Sunday",
+            "format": "Nett Strokeplay",
+            "competitions": [
+                {
+                    "name": "RAMZA DAY",
+                    "format": "Nett Strokeplay"
+                }
+            ],
+            "status": "upcoming",
+            "winner": ""
+        },
+        {
+            "week": 19,
+            "season": "summer",
+            "name": "R.E.L MERIT 13",
+            "date": "28 Jul 27",
+            "day": "Wednesday",
+            "format": "Nett Strokeplay",
+            "competitions": [
+                {
+                    "name": "R.E.L MERIT 13",
+                    "format": "Nett Strokeplay"
+                }
+            ],
+            "status": "upcoming",
+            "winner": ""
+        },
+        {
+            "week": 20,
+            "season": "summer",
+            "name": "⭐ HANDICAP CHAMPIONSHIP",
+            "date": "31 Jul 27",
+            "day": "Saturday",
+            "format": "Nett Strokeplay",
+            "competitions": [
+                {
+                    "name": "⭐ HANDICAP CHAMPIONSHIP",
+                    "format": "Nett Strokeplay"
+                },
+                {
+                    "name": "⭐ SENIOR CHAMPIONSHIP",
+                    "format": "Nett Strokeplay"
+                }
+            ],
+            "status": "upcoming",
+            "winner": ""
+        },
+        {
+            "week": 20,
+            "season": "summer",
+            "name": "M&H TROPHY Q5",
+            "date": "04 Aug 27",
+            "day": "Wednesday",
+            "format": "Nett Strokeplay",
+            "competitions": [
+                {
+                    "name": "M&H TROPHY Q5",
+                    "format": "Nett Strokeplay"
+                }
+            ],
+            "status": "upcoming",
+            "winner": ""
+        },
+        {
+            "week": 21,
+            "season": "summer",
+            "name": "⭐ PGGC CLUB CHAMPIONSHIP",
+            "date": "07 Aug 27",
+            "day": "Saturday",
+            "format": "36H Gross Strokeplay",
+            "competitions": [
+                {
+                    "name": "⭐ PGGC CLUB CHAMPIONSHIP",
+                    "format": "36H Gross Strokeplay"
+                }
+            ],
+            "status": "upcoming",
+            "winner": ""
+        },
+        {
+            "week": 21,
+            "season": "summer",
+            "name": "JUNIOR CHAMPIONSHIP",
+            "date": "08 Aug 27",
+            "day": "Sunday",
+            "format": "Nett Strokeplay",
+            "competitions": [
+                {
+                    "name": "JUNIOR CHAMPIONSHIP",
+                    "format": "Nett Strokeplay"
+                }
+            ],
+            "status": "upcoming",
+            "winner": ""
+        },
+        {
+            "week": 21,
+            "season": "summer",
+            "name": "R.E.L MERIT 14",
+            "date": "11 Aug 27",
+            "day": "Wednesday",
+            "format": "Nett Strokeplay",
+            "competitions": [
+                {
+                    "name": "R.E.L MERIT 14",
+                    "format": "Nett Strokeplay"
+                }
+            ],
+            "status": "upcoming",
+            "winner": ""
+        },
+        {
+            "week": 22,
+            "season": "summer",
+            "name": "ROBERT MCNEIL MEMORIAL",
+            "date": "14 Aug 27",
+            "day": "Saturday",
+            "format": "Stableford",
+            "competitions": [
+                {
+                    "name": "ROBERT MCNEIL MEMORIAL",
+                    "format": "Stableford"
+                }
+            ],
+            "status": "upcoming",
+            "winner": ""
+        },
+        {
+            "week": 22,
+            "season": "summer",
+            "name": "BACK UP DATE FOR CLUB CHAMPIONSHIPS",
+            "date": "15 Aug 27",
+            "day": "Sunday",
+            "format": "Course Open",
+            "competitions": [
+                {
+                    "name": "BACK UP DATE FOR CLUB CHAMPIONSHIPS",
+                    "format": "Course Open"
+                }
+            ],
+            "status": "upcoming",
+            "winner": ""
+        },
+        {
+            "week": 22,
+            "season": "summer",
+            "name": "R.E.L MERIT 15",
+            "date": "18 Aug 27",
+            "day": "Wednesday",
+            "format": "Nett Strokeplay",
+            "competitions": [
+                {
+                    "name": "R.E.L MERIT 15",
+                    "format": "Nett Strokeplay"
+                }
+            ],
+            "status": "upcoming",
+            "winner": ""
+        },
+        {
+            "week": 23,
+            "season": "summer",
+            "name": "MEDAL",
+            "date": "21 Aug 27",
+            "day": "Saturday",
+            "format": "Nett Strokeplay",
+            "competitions": [
+                {
+                    "name": "MEDAL",
+                    "format": "Nett Strokeplay"
+                },
+                {
+                    "name": "DONALD SMITH R2",
+                    "format": "Nett Strokeplay"
+                }
+            ],
+            "status": "upcoming",
+            "winner": ""
+        },
+        {
+            "week": 23,
+            "season": "summer",
+            "name": "R.E.L MERIT 16",
+            "date": "25 Aug 27",
+            "day": "Wednesday",
+            "format": "Nett Strokeplay",
+            "competitions": [
+                {
+                    "name": "R.E.L MERIT 16",
+                    "format": "Nett Strokeplay"
+                }
+            ],
+            "status": "upcoming",
+            "winner": ""
+        },
+        {
+            "week": 24,
+            "season": "summer",
+            "name": "MEDAL",
+            "date": "28 Aug 27",
+            "day": "Saturday",
+            "format": "Nett Strokeplay",
+            "competitions": [
+                {
+                    "name": "MEDAL",
+                    "format": "Nett Strokeplay"
+                },
+                {
+                    "name": "CORONATION SHIELD",
+                    "format": "Nett Strokeplay"
+                },
+                {
+                    "name": "COULTER CUP (OVER 60S)",
+                    "format": "Nett Strokeplay"
+                }
+            ],
+            "status": "upcoming",
+            "winner": ""
+        },
+        {
+            "week": 24,
+            "season": "summer",
+            "name": "INVERCLYDE OPEN",
+            "date": "29 Aug 27",
+            "day": "Sunday",
+            "format": "Scratch & Nett",
+            "competitions": [
+                {
+                    "name": "INVERCLYDE OPEN",
+                    "format": "Scratch & Nett"
+                }
+            ],
+            "status": "upcoming",
+            "winner": ""
+        },
+        {
+            "week": 24,
+            "season": "summer",
+            "name": "M&H TROPHY Q6",
+            "date": "01 Sep 27",
+            "day": "Wednesday",
+            "format": "Nett Strokeplay",
+            "competitions": [
+                {
+                    "name": "M&H TROPHY Q6",
+                    "format": "Nett Strokeplay"
+                }
+            ],
+            "status": "upcoming",
+            "winner": ""
+        },
+        {
+            "week": 25,
+            "season": "summer",
+            "name": "MEDAL",
+            "date": "04 Sep 27",
+            "day": "Saturday",
+            "format": "Nett Strokeplay",
+            "competitions": [
+                {
+                    "name": "MEDAL",
+                    "format": "Nett Strokeplay"
+                },
+                {
+                    "name": "HOMEFINDERS TROPHY",
+                    "format": "Nett Strokeplay"
+                }
+            ],
+            "status": "upcoming",
+            "winner": ""
+        },
+        {
+            "week": 25,
+            "season": "summer",
+            "name": "R.E.L MERIT 17",
+            "date": "08 Sep 27",
+            "day": "Wednesday",
+            "format": "Nett Strokeplay",
+            "competitions": [
+                {
+                    "name": "R.E.L MERIT 17",
+                    "format": "Nett Strokeplay"
+                }
+            ],
+            "status": "upcoming",
+            "winner": ""
+        },
+        {
+            "week": 26,
+            "season": "summer",
+            "name": "GREENKEEPERS CUP • M&H TROPHY FINALS",
+            "date": "11 Sep 27",
+            "day": "Saturday",
+            "format": "Nett Strokeplay",
+            "competitions": [
+                {
+                    "name": "GREENKEEPERS CUP",
+                    "format": "Nett Strokeplay"
+                },
+                {
+                    "name": "M&H TROPHY FINALS",
+                    "format": "Nett Strokeplay"
+                }
+            ],
+            "status": "upcoming",
+            "winner": ""
+        },
+        {
+            "week": 26,
+            "season": "summer",
+            "name": "MATCHPLAY FINALS DAY",
+            "date": "12 Sep 27",
+            "day": "Sunday",
+            "format": "Matchplay",
+            "competitions": [
+                {
+                    "name": "MATCHPLAY FINALS DAY",
+                    "format": "Matchplay"
+                }
+            ],
+            "status": "upcoming",
+            "winner": ""
+        },
+        {
+            "week": 26,
+            "season": "summer",
+            "name": "R.E.L MERIT 18",
+            "date": "15 Sep 27",
+            "day": "Wednesday",
+            "format": "Nett Strokeplay",
+            "competitions": [
+                {
+                    "name": "R.E.L MERIT 18",
+                    "format": "Nett Strokeplay"
+                }
+            ],
+            "status": "upcoming",
+            "winner": ""
+        },
+        {
+            "week": 27,
+            "season": "summer",
+            "name": "MEDAL",
+            "date": "18 Sep 27",
+            "day": "Saturday",
+            "format": "Nett Strokeplay",
+            "competitions": [
+                {
+                    "name": "MEDAL",
+                    "format": "Nett Strokeplay"
+                },
+                {
+                    "name": "CARNABY CUP",
+                    "format": "Nett Strokeplay"
+                }
+            ],
+            "status": "upcoming",
+            "winner": ""
+        },
+        {
+            "week": 27,
+            "season": "summer",
+            "name": "R.E.L MERIT 19",
+            "date": "22 Sep 27",
+            "day": "Wednesday",
+            "format": "Nett Strokeplay",
+            "competitions": [
+                {
+                    "name": "R.E.L MERIT 19",
+                    "format": "Nett Strokeplay"
+                }
+            ],
+            "status": "upcoming",
+            "winner": ""
+        },
+        {
+            "week": 28,
+            "season": "summer",
+            "name": "SWORDFISH SIGNS TROPHY",
+            "date": "25 Sep 27",
+            "day": "Saturday",
+            "format": "Nett Strokeplay",
+            "competitions": [
+                {
+                    "name": "SWORDFISH SIGNS TROPHY",
+                    "format": "Nett Strokeplay"
+                }
+            ],
+            "status": "upcoming",
+            "winner": ""
+        },
+        {
+            "week": 28,
+            "season": "summer",
+            "name": "R.E.L MERIT 20",
+            "date": "29 Sep 27",
+            "day": "Wednesday",
+            "format": "Nett Strokeplay",
+            "competitions": [
+                {
+                    "name": "R.E.L MERIT 20",
+                    "format": "Nett Strokeplay"
+                }
+            ],
+            "status": "upcoming",
+            "winner": ""
+        },
+        {
+            "week": 29,
+            "season": "summer",
+            "name": "DEVOL ENGINEERING TROPHY (4ball)",
+            "date": "02 Oct 27",
+            "day": "Saturday",
+            "format": "4-Ball Better Ball",
+            "competitions": [
+                {
+                    "name": "DEVOL ENGINEERING TROPHY",
+                    "format": "4-Ball Better Ball"
+                }
+            ],
+            "status": "upcoming",
+            "winner": ""
+        },
+        {
+            "week": 29,
+            "season": "summer",
+            "name": "WEDNESDAY SWEEP 1",
+            "date": "06 Oct 27",
+            "day": "Wednesday",
+            "format": "Nett Strokeplay",
+            "competitions": [
+                {
+                    "name": "WEDNESDAY SWEEP 1",
+                    "format": "Nett Strokeplay"
+                }
+            ],
+            "status": "upcoming",
+            "winner": ""
+        },
+        {
+            "week": 30,
+            "season": "summer",
+            "name": "MCGOVERN TROPHY",
+            "date": "09 Oct 27",
+            "day": "Saturday",
+            "format": "9 Holes Greensome / 9 Holes Scramble",
+            "competitions": [
+                {
+                    "name": "MCGOVERN TROPHY",
+                    "format": "9 Holes Greensome / 9 Holes Scramble"
+                }
+            ],
+            "status": "upcoming",
+            "winner": ""
+        },
+        {
+            "week": 30,
+            "season": "summer",
+            "name": "WEDNESDAY SWEEP 2",
+            "date": "13 Oct 27",
+            "day": "Wednesday",
+            "format": "Nett Strokeplay",
+            "competitions": [
+                {
+                    "name": "WEDNESDAY SWEEP 2",
+                    "format": "Nett Strokeplay"
+                }
+            ],
+            "status": "upcoming",
+            "winner": ""
+        },
+        {
+            "week": 31,
+            "season": "summer",
+            "name": "5 CLUB CHALLENGE",
+            "date": "16 Oct 27",
+            "day": "Saturday",
+            "format": "5 Club Challenge",
+            "competitions": [
+                {
+                    "name": "5 CLUB CHALLENGE",
+                    "format": "5 Club Challenge"
+                }
+            ],
+            "status": "upcoming",
+            "winner": ""
+        },
+        {
+            "week": 31,
+            "season": "summer",
+            "name": "WEDNESDAY SWEEP 3",
+            "date": "20 Oct 27",
+            "day": "Wednesday",
+            "format": "Nett Strokeplay",
+            "competitions": [
+                {
+                    "name": "WEDNESDAY SWEEP 3",
+                    "format": "Nett Strokeplay"
+                }
+            ],
+            "status": "upcoming",
+            "winner": ""
+        },
+        {
+            "week": 32,
+            "season": "summer",
+            "name": "END OF SEASON TEXAS SCRAMBLE",
+            "date": "23 Oct 27",
+            "day": "Saturday",
+            "format": "Texas Scramble",
+            "competitions": [
+                {
+                    "name": "END OF SEASON TEXAS SCRAMBLE",
+                    "format": "Texas Scramble"
+                }
+            ],
+            "status": "upcoming",
+            "winner": ""
+        }
+    ]
 }

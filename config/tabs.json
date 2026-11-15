@@ -13,7 +13,7 @@
         "order": 1,
         "hideDesktop": false,
         "hideMobile": false,
-        "infoText": "INDIVIDUAL STABLEFORD • COUNTBACK FOR TIES{/} • {sweep_entrants} ENTRANTS THIS WEEK • SWEEP POT: {sweep_pot}{/} • 1ST: {sweep_1st_pize} • 2ND: {sweep_2nd_pize} • 3RD: {sweep_3rd_pize}"
+        "infoText": "STABLEFORD • COUNTBACK FOR TIES{/} • {sweep_entrants} ENTRANTS • SWEEP POT: {sweep_pot}{/} • 1ST: {sweep_1st_pize} • 2ND: {sweep_2nd_pize} • 3RD: {sweep_3rd_pize}"
     },
     "tab-leaderboard": {
         "name": "LEAGUE",
@@ -21,7 +21,7 @@
         "order": 2,
         "hideDesktop": false,
         "hideMobile": false,
-        "infoText": "BEST 10 STABLEFORD SCORES COUNT{/} • HIGHEST SCORE TIE-BREAKS{/} • {league_players_active_week} PLAYED THIS WEEK • NEW HANDICAPS SHOW"
+        "infoText": "BEST 10 STABLEFORD SCORES{/} • HIGHEST SCORE TIE-BREAKS{/} • {league_players_active_week} PLAYERS IN WEEK {active_week_number}"
     },
     "tab-magic2s": {
         "name": "MAGIC 2'S",
@@ -37,7 +37,7 @@
         "order": 4,
         "hideDesktop": false,
         "hideMobile": false,
-        "infoText": "5 HANDICAP POTS • 9 ROUNDS{/} • TOP 16 ADVANCE TO KNOCKOUT{/} • 3PT FOR WIN • 1PT FOR DRAW • 0 FOR LOSS{/} • 0 POINTS IF PLAYER DOESN'T PLAY"
+        "infoText": "5 POTS • 9 ROUNDS{/} • TOP 16 ADVANCE TO KNOCKOUT{/} • 3PT FOR WIN • 1PT FOR DRAW • 0PT FOR LOSS{/} • 0PT IF DOESN'T PLAY"
     },
     "tab-lastman": {
         "name": "LAST MAN",
@@ -77,18 +77,20 @@
         "order": 9,
         "hideDesktop": false,
         "hideMobile": false,
-        "infoText": "WINTER SEASON SCHEDULE{/} • 20 WEEKLY SWEEPS{/} • SHOWING FIXTURES, COMPETITION DATES, AND CONFIRMED WINNERS"
+        "infoText": "SEASON SCHEDULE"
     },
     "infoStyles": {
         "desktop": {
-            "fontSize": "1.2rem",
-            "color": "#636363",
-            "fontFamily": "inherit"
+            "fontSize": "0.86rem",
+            "color": "#000000",
+            "fontFamily": "inherit",
+            "fontWeight": "700"
         },
         "mobile": {
-            "fontSize": "0.8rem",
-            "color": "#636363",
-            "fontFamily": "inherit"
+            "fontSize": "0.78rem",
+            "color": "#000000",
+            "fontFamily": "inherit",
+            "fontWeight": "700"
         }
     }
 }

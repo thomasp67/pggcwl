@@ -429,7 +429,8 @@
     "memberId": "4001584343",
     "name": "G Martin Pye",
     "origHCI": 14,
-    "inLeague": false
+    "inLeague": true,
+    "inCup": false
   },
   {
     "memberId": "4104048846",
