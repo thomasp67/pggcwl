@@ -2,6 +2,12 @@
 
 All notable changes to the Port Glasgow Golf Club (PGGC) Winter Season Results Web App are documented in this file.
 
+## [2026-11-22]
+### Fixed & Improved
+- **Winter Cup Default Round & Round Labels (`app.js`)**:
+  - Added `resolveDefaultCupWeek()` and called it in both `loadData()` and `loadDataset()` so the Cup view defaults to the current active round (`state.latestWeek` clamped to the Cup group stage) instead of always defaulting to Week 3 in HTTP mode.
+  - Updated `populateCupWeekSelector()` to display Cup rounds as `Round 1 (Week 3)`, `Round 2 (Week 4)`, etc.
+
 ## [2026-11-21]
 ### Added
 - **Weekly Bonus Points System (`config/bonus.json`, `app.js`, `index.html`, `style.css`, `admin/`)**:

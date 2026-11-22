@@ -1062,6 +1062,7 @@
       state.magic2sWeek = state.latestWeek;
       state.lastmanWeek = state.latestWeek;
       state.parbingoWeek = state.latestWeek;
+      state.cupWeek = resolveDefaultCupWeek();
 
       // Process business logic & calculations
       processCompetitionEngine();
@@ -1099,6 +1100,22 @@
     }
   }
 
+  /**
+   * Resolves the default Cup week to display (clamped to the Cup group stage range).
+   */
+  function resolveDefaultCupWeek() {
+    const cupStartWeek = (state.cupConfig && typeof state.cupConfig.startWeek === 'number') ? state.cupConfig.startWeek : 1;
+    const cupGroupWeeks = (state.cupConfig && typeof state.cupConfig.groupWeeks === 'number') ? state.cupConfig.groupWeeks : 9;
+    const cupEndWeek = cupStartWeek + cupGroupWeeks - 1;
+    if (state.latestWeek >= cupStartWeek && state.latestWeek <= cupEndWeek) {
+      return state.latestWeek;
+    }
+    if (state.latestWeek > cupEndWeek) {
+      return cupEndWeek;
+    }
+    return cupStartWeek;
+  }
+
   function loadDataset(dataset) {
     state.course = dataset.course;
     state.cutsConfig = dataset.cutsConfig;
@@ -1123,15 +1140,7 @@
     state.magic2sWeek = state.latestWeek;
     state.lastmanWeek = state.latestWeek;
     state.parbingoWeek = state.latestWeek;
-
-    const cupStartWeek = (state.cupConfig && typeof state.cupConfig.startWeek === 'number') ? state.cupConfig.startWeek : 1;
-    const cupGroupWeeks = (state.cupConfig && typeof state.cupConfig.groupWeeks === 'number') ? state.cupConfig.groupWeeks : 9;
-    const cupEndWeek = cupStartWeek + cupGroupWeeks - 1;
-    if (state.latestWeek >= cupStartWeek && state.latestWeek <= cupEndWeek) {
-      state.cupWeek = state.latestWeek;
-    } else {
-      state.cupWeek = cupStartWeek;
-    }
+    state.cupWeek = resolveDefaultCupWeek();
 
     processCompetitionEngine();
     updateHeaderMetadata();
@@ -6410,9 +6419,10 @@
     selects.forEach(sel => {
       sel.innerHTML = '';
       for (let w = startWeek; w <= endWeek; w++) {
+        const roundNum = w - startWeek + 1;
         const opt = document.createElement('option');
         opt.value = w;
-        opt.textContent = `Week ${w}`;
+        opt.textContent = `Round ${roundNum} (Week ${w})`;
         if (w === state.cupWeek) {
           opt.selected = true;
         }
