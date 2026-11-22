@@ -1,0 +1,15 @@
+{
+  "enabled": true,
+  "rules": [
+    {
+      "id": "wk4-double-magic2s",
+      "weekNum": 4,
+      "type": "double_magic2s",
+      "label": "Double Points on Magic 2's Holes",
+      "enabled": true,
+      "holes": [],
+      "multiplier": 2,
+      "flatPoints": 0
+    }
+  ]
+}

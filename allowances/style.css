@@ -1,0 +1,145 @@
+/* ==========================================================================
+   Allowance Comparison Portal Styles (extends ../style.css)
+   ========================================================================== */
+
+/* Keep allowance switcher & week nav side-by-side on desktop */
+.panel-controls-bar .panel-nav-group {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+}
+
+.allowance-nav-group {
+  display: inline-flex;
+  align-items: center;
+  height: 36px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 1px;
+  box-sizing: border-box;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04);
+}
+
+.allowance-nav-btn {
+  height: 32px;
+  min-width: 34px;
+  padding: 0 0.6rem;
+  border: none;
+  background: transparent;
+  color: var(--primary);
+  font-size: 0.82rem;
+  font-weight: 700;
+  border-radius: calc(var(--radius-sm) - 2px);
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.allowance-nav-btn:hover:not(:disabled) {
+  background: var(--primary-light);
+}
+
+.allowance-nav-btn:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+
+.allowance-nav-label {
+  padding: 0 0.65rem;
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: var(--text-main);
+  white-space: nowrap;
+  user-select: none;
+  text-align: center;
+  min-width: 112px;
+}
+
+/* Highlight when viewing a non-100% allowance */
+.allowance-nav-group.is-reduced {
+  border-color: var(--primary);
+  background: #f0fdf4;
+}
+
+.allowance-nav-group.is-reduced .allowance-nav-label {
+  color: var(--primary);
+}
+
+/* Mobile Layout: Stack allowance switcher ABOVE the week navigation */
+@media (max-width: 1024px) {
+  .panel-controls-bar .panel-nav-group {
+    flex-direction: column !important;
+    align-items: stretch !important;
+    gap: 0.5rem !important;
+  }
+
+  .allowance-nav-group {
+    order: 1;
+    width: 100% !important;
+    height: 42px !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+  }
+
+  .allowance-nav-btn {
+    height: 38px !important;
+    min-width: 52px !important;
+    font-size: 0.9rem !important;
+  }
+
+  .allowance-nav-label {
+    flex: 1;
+    font-size: 0.9rem !important;
+  }
+
+  .panel-controls-bar .week-nav-group {
+    order: 2;
+  }
+
+  /* Mobile 4-column layout (Pos, Player, TOT, DIFF = 100%) for both tables */
+  #weekly-table th:nth-child(1), #weekly-table td:nth-child(1),
+  #leaderboard-table th.pos-col, #leaderboard-table td:first-child {
+    width: 13% !important;
+  }
+
+  #weekly-table th:nth-child(2), #weekly-table td:nth-child(2),
+  #weekly-table th.player-name-col, #weekly-table td.player-name-cell,
+  #leaderboard-table th.player-name-col, #leaderboard-table td.player-name-cell {
+    width: 57% !important;
+  }
+
+  #weekly-table th.total-score-col, #weekly-table td.total-score-cell,
+  #leaderboard-table th.total-score-col, #leaderboard-table td.total-score-cell {
+    width: 15% !important;
+  }
+
+  #weekly-table th.diff-col, #weekly-table td.diff-col,
+  #leaderboard-table th.diff-col, #leaderboard-table td.diff-col {
+    display: table-cell !important;
+    width: 15% !important;
+  }
+}
+
+/* Points difference vs 100% allowance column */
+.diff-col {
+  font-variant-numeric: tabular-nums;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.pts-diff-pos {
+  color: #166534;
+}
+
+.pts-diff-neg {
+  color: #b91c1c;
+}
+
+.pts-diff-zero {
+  color: var(--text-light);
+  font-weight: 500;
+}

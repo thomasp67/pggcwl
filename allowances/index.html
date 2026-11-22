@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+  <meta http-equiv="Pragma" content="no-cache">
+  <meta http-equiv="Expires" content="0">
+  <title>Port Glasgow Golf Club - Allowance Comparison</title>
+  <link rel="stylesheet" href="../style.css?v=20261117">
+  <link rel="stylesheet" href="style.css?v=20261117">
+  <link rel="icon" type="image/png" href="../image/pggc_logo.png">
+</head>
+<body>
+
+  <!-- Local File Notice Banner (Shown when opened via file:// protocol without a server) -->
+  <aside id="local-protocol-banner" class="local-notice" style="display: none;" aria-live="polite">
+    <div>
+      <strong>ℹ️ Local File Preview Mode:</strong> Running directly from disk via <code>file://</code> protocol. Pre-bundled data has been loaded.
+    </div>
+    <button class="local-notice-close" id="local-notice-close" aria-label="Dismiss notice">&times;</button>
+  </aside>
+
+  <!-- Site Header -->
+  <header class="site-header">
+    <div class="header-container">
+      <div class="brand-wrapper">
+        <img src="../image/pggc_logo.png" alt="Port Glasgow Golf Club Crest" class="brand-logo-img">
+        <div class="brand-titles">
+          <h1>Port Glasgow Golf Club</h1>
+          <p>Winter season results • Handicap Allowance Comparison</p>
+        </div>
+      </div>
+      <div class="meta-badges col-desktop-only" id="league-meta-badges">
+        <span class="meta-pill">Par: <strong id="meta-par">67</strong></span>
+        <span class="meta-pill">Allowance: <strong id="meta-allowance">100%</strong></span>
+        <span class="meta-pill">Active: <strong id="meta-latest-week">Loading...</strong></span>
+      </div>
+    </div>
+  </header>
+
+  <!-- Navigation Tabs -->
+  <div class="nav-container">
+    <!-- Mobile Competition View Selector -->
+    <div class="mobile-nav-wrapper">
+      <label for="mobile-tab-select" class="sr-only">Select Competition View</label>
+      <select id="mobile-tab-select" class="mobile-nav-select" aria-label="Select Competition View">
+        <option value="tab-weekly" selected>📅 STABLEFORD</option>
+        <option value="tab-leaderboard">🏆 LEAGUE</option>
+      </select>
+    </div>
+
+    <!-- Desktop Tab Navigation -->
+    <nav class="tab-nav" aria-label="Navigation Tabs">
+      <button class="tab-btn active" data-tab="tab-weekly" id="btn-tab-weekly">
+        📅 STABLEFORD
+      </button>
+      <button class="tab-btn" data-tab="tab-leaderboard" id="btn-tab-leaderboard">
+        🏆 LEAGUE
+      </button>
+    </nav>
+  </div>
+
+  <!-- Main Content -->
+  <main class="main-wrapper">
+
+    <!-- Loading State -->
+    <div id="loading-state" class="loading-box">
+      <div class="spinner"></div>
+      <p>Loading course setup, club handicap list, and weekly scorecards...</p>
+    </div>
+
+    <!-- Error State -->
+    <div id="error-state" class="empty-state" style="display: none;">
+      <h3 style="color: #b91c1c; margin-bottom: 0.5rem;">Unable to load data</h3>
+      <p id="error-message">Please check that the JSON files exist in the data/ directory.</p>
+    </div>
+
+    <!-- Tab 1: Weekly Competition -->
+    <section id="tab-weekly" class="view-panel active">
+      <!-- Info Bar -->
+      <div class="panel-info-bar">
+        <p id="weekly-subtitle" class="panel-info-text">Loading...</p>
+      </div>
+
+      <!-- Controls Bar -->
+      <div class="panel-controls-bar">
+        <div class="panel-options-group">
+          <label class="checkbox-control cycle-control" id="lbl-weekly-league-filter" for="weekly-hide-non-league" title="Click to filter: All Players ➔ League Only ➔ Non-League Only">
+            <input type="checkbox" id="weekly-hide-non-league">
+            <span id="weekly-league-filter-text">👥 All Players</span>
+          </label>
+          <label class="checkbox-control cycle-control" id="lbl-weekly-score-mode" for="weekly-show-gross" title="Click to cycle: Stableford ➔ Gross ➔ Nett ➔ Par 3">
+            <input type="checkbox" id="weekly-show-gross">
+            <span id="weekly-score-mode-text">⭐ Stableford</span>
+          </label>
+        </div>
+        <div class="panel-nav-group">
+          <div class="allowance-nav-group" id="weekly-allowance-group">
+            <button type="button" id="btn-weekly-allowance-prev" class="allowance-nav-btn" title="Higher handicap allowance (towards 100%)">◀</button>
+            <span id="weekly-allowance-label" class="allowance-nav-label">100% (1.00)</span>
+            <button type="button" id="btn-weekly-allowance-next" class="allowance-nav-btn" title="Lower handicap allowance (towards 85%)">▶</button>
+          </div>
+          <div class="week-nav-group">
+            <button type="button" id="btn-weekly-prev" class="week-nav-btn" title="View previous week scorecards">◀ Prev</button>
+            <select id="week-select" class="select-control week-nav-select" title="Jump to specific week"></select>
+            <button type="button" id="btn-weekly-next" class="week-nav-btn" title="View next week scorecards">Next ▶</button>
+          </div>
+        </div>
+        <div class="panel-search-group">
+          <input type="text" id="weekly-search" class="search-input" placeholder="Search player name...">
+        </div>
+      </div>
+
+      <!-- Weekly Competition Table -->
+      <div class="table-card">
+        <div class="table-responsive">
+          <table class="data-table" id="weekly-table">
+            <thead>
+              <tr>
+                <th class="text-center pos-col sortable-th" data-sort="pos" style="width: 4%;" title="Click to sort by Position">Pos<span class="sort-icon"></span></th>
+                <th class="sticky-col-name player-name-col" style="width: 19%;"><span class="th-full">Player Name</span><span class="th-short">Player</span></th>
+                <th class="text-center hole-col" title="Hole 1">1</th>
+                <th class="text-center hole-col" title="Hole 2">2</th>
+                <th class="text-center hole-col" title="Hole 3">3</th>
+                <th class="text-center hole-col" title="Hole 4">4</th>
+                <th class="text-center hole-col" title="Hole 5">5</th>
+                <th class="text-center hole-col" title="Hole 6">6</th>
+                <th class="text-center hole-col" title="Hole 7">7</th>
+                <th class="text-center hole-col" title="Hole 8">8</th>
+                <th class="text-center hole-col" title="Hole 9">9</th>
+                <th class="text-center hole-col" title="Hole 10">10</th>
+                <th class="text-center hole-col" title="Hole 11">11</th>
+                <th class="text-center hole-col" title="Hole 12">12</th>
+                <th class="text-center hole-col" title="Hole 13">13</th>
+                <th class="text-center hole-col" title="Hole 14">14</th>
+                <th class="text-center hole-col" title="Hole 15">15</th>
+                <th class="text-center hole-col" title="Hole 16">16</th>
+                <th class="text-center hole-col" title="Hole 17">17</th>
+                <th class="text-center hole-col" title="Hole 18">18</th>
+                <th class="text-center total-score-col sortable-th" data-sort="total" style="width: 5%;" title="Total Stableford points"><span class="th-label">TOT</span><span class="sort-icon"></span></th>
+                <th class="text-center diff-col sortable-th" data-sort="diff" style="width: 4.5%;" title="Points difference vs 100% allowance">DIFF<span class="sort-icon"></span></th>
+              </tr>
+            </thead>
+            <tbody id="weekly-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- Tab 2: Season Leaderboard -->
+    <section id="tab-leaderboard" class="view-panel">
+      <!-- Info Bar -->
+      <div class="panel-info-bar">
+        <p id="leaderboard-subtitle" class="panel-info-text">Winter League • Best 10 Stableford Scores Count</p>
+      </div>
+
+      <!-- Controls Bar -->
+      <div class="panel-controls-bar">
+        <div class="panel-options-group">
+          <label class="checkbox-control cycle-control" id="lbl-leaderboard-score-mode" for="leaderboard-score-mode" title="Click to cycle: Stableford ➔ Gross ➔ Nett ➔ Par 3">
+            <input type="checkbox" id="leaderboard-score-mode">
+            <span id="leaderboard-score-mode-text">⭐ Stableford</span>
+          </label>
+        </div>
+        <div class="panel-nav-group">
+          <div class="allowance-nav-group" id="leaderboard-allowance-group">
+            <button type="button" id="btn-leaderboard-allowance-prev" class="allowance-nav-btn" title="Higher handicap allowance (towards 100%)">◀</button>
+            <span id="leaderboard-allowance-label" class="allowance-nav-label">100% (1.00)</span>
+            <button type="button" id="btn-leaderboard-allowance-next" class="allowance-nav-btn" title="Lower handicap allowance (towards 85%)">▶</button>
+          </div>
+          <div class="week-nav-group">
+            <button type="button" id="btn-leaderboard-prev" class="week-nav-btn" title="View previous week league table">◀ Prev</button>
+            <select id="leaderboard-week-select" class="select-control week-nav-select" title="Jump to specific week"></select>
+            <button type="button" id="btn-leaderboard-next" class="week-nav-btn" title="View next week league table">Next ▶</button>
+          </div>
+        </div>
+        <div class="panel-search-group">
+          <input type="text" id="leaderboard-search" class="search-input" placeholder="Search player name...">
+        </div>
+      </div>
+
+      <!-- Leaderboard Table -->
+      <div class="table-card">
+        <div class="table-responsive">
+          <table class="data-table" id="leaderboard-table">
+            <thead>
+              <tr>
+                <th class="text-center pos-col sortable-th" data-sort="pos" style="width: 4%;" title="Click to sort by Position"><span class="th-full">Pos</span><span class="th-short">Pos</span><span class="sort-icon"></span></th>
+                <th class="sticky-col-name player-name-col" style="width: 21.5%;"><span class="th-full">Player Name</span><span class="th-short">Player</span></th>
+                <th class="text-center rounds-col sortable-th" data-sort="round" style="width: 6%;" title="Click to sort by Rounds Played"><span class="th-full">PLD</span><span class="th-short">PLD</span><span class="sort-icon"></span></th>
+                <th class="text-center avg-col col-desktop-only sortable-th" data-sort="avg" style="width: 6%;" title="Click to sort by Average points"><span class="th-full">AVE</span><span class="th-short">AVE</span><span class="sort-icon"></span></th>
+                <th class="text-center money-col col-desktop-only sortable-th" data-sort="money" style="width: 6%;" title="Click to sort by Prize Money Won"><span class="th-full">MONEY</span><span class="th-short">MONEY</span><span class="sort-icon"></span></th>
+                <th class="text-center total-score-col sortable-th" data-sort="total" style="width: 7%;" title="Click to sort by Total Score"><span class="th-full">TOT</span><span class="th-short">TOT</span><span class="sort-icon"></span></th>
+                <th class="text-center diff-col sortable-th" data-sort="diff" style="width: 5.5%;" title="Click to sort by Points Difference vs 100% allowance"><span class="th-full">DIFF</span><span class="th-short">DIFF</span><span class="sort-icon"></span></th>
+                <th class="text-center score-col" style="width: 4.4%;" title="1st best score">1</th>
+                <th class="text-center score-col" style="width: 4.4%;" title="2nd best score">2</th>
+                <th class="text-center score-col" style="width: 4.4%;" title="3rd best score">3</th>
+                <th class="text-center score-col" style="width: 4.4%;" title="4th best score">4</th>
+                <th class="text-center score-col" style="width: 4.4%;" title="5th best score">5</th>
+                <th class="text-center score-col" style="width: 4.4%;" title="6th best score">6</th>
+                <th class="text-center score-col" style="width: 4.4%;" title="7th best score">7</th>
+                <th class="text-center score-col" style="width: 4.4%;" title="8th best score">8</th>
+                <th class="text-center score-col" style="width: 4.4%;" title="9th best score">9</th>
+                <th class="text-center score-col" style="width: 4.4%;" title="10th best score">10</th>
+              </tr>
+            </thead>
+            <tbody id="leaderboard-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <script src="../data/data.js" defer></script>
+  <script src="app.js?v=20261117" defer></script>
+</body>
+</html>

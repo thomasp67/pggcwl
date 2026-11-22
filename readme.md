@@ -9,7 +9,7 @@ The application operates with **zero build tools** (no Node.js, Webpack, or npm 
 ## 1. System Architecture & Operating Modes
 
 ```
-pggcwl/
+wl/
 ├── index.html              # Pure static single-page interface with 8 competition & statistical views
 ├── style.css               # Responsive design, PGGC brand palette, compact table styling
 ├── app.js                  # Pure Vanilla ES6+ calculation engines, discovery, & rendering
@@ -24,17 +24,22 @@ pggcwl/
 │   ├── cup.json            # Winter League Cup configuration (5 pots, 9 rounds, top 16 knockout)
 │   ├── eclectic.json       # Eclectic scoring rules and defaults
 │   ├── bingo.json          # Bingo rules, gross/nett modes, and eligibility options
+│   ├── bonus.json          # Weekly bonus point rules (applied after cuts to Stableford & Winter League only)
 │   ├── fixtures.json       # 20-week season schedule, competition titles, dates, formats, and winners
 │   └── tabs.json           # Tab visibility, ordering, mobile toggles, and dynamic infoText
 ├── data/                   # Static JSON scorecards and offline bundle
 │   ├── members.json        # Master club handicap list (member ID, name, starting HCI, league flag)
 │   ├── 01.json ... 20.json # Processed weekly scorecards (gross scores per member)
 │   └── data.js             # Pre-bundled offline dataset for file:// protocol support
+├── allowances/             # Isolated Handicap Allowance Comparison portal (100%, 95%, 90%, 85%)
+│   ├── index.html          # Standalone Stableford & League comparison UI
+│   ├── app.js              # Allowance-parameterized scoring/cut engine & baseline rank diff arrows
+│   └── style.css           # Allowance switcher styling (side-by-side on desktop, above week nav on mobile)
 └── admin/                  # [EXCLUDED FROM HOSTING] Local admin & data preparation portal
-    ├── index.php           # Apache PHP entry point (http://localhost/pggcwl/admin/)
+    ├── index.php           # Apache PHP entry point (http://localhost/wl/admin/)
     ├── api.php             # REST API for configs, members, and automated raw data processing
     ├── admin.html          # Admin Web UI (member management, config editor, data preparation)
-    ├── .htaccess           # Apache clean routing for /api/* -> api.php
+    ├── .htaccess           # Path-agnostic Apache clean routing for api/* -> api.php
     ├── raw/                # Raw Scottish Golf competition CSV exports (input)
     │   ├── members_raw.csv
     │   └── {week}a.csv (Sat) / {week}b.csv (Sun) / {week}_raw.csv
@@ -300,7 +305,7 @@ The header subtitle bar for each tab is fully configurable in `config/tabs.json`
 
 ## 8. Mobile Display Options & Administration (`admin/`)
 
-Administrators can configure system settings and mobile presentation directly from `http://localhost/pggcwl/admin/`:
+Administrators can configure system settings and mobile presentation directly from `http://localhost/wl/admin/` (or any subfolder where the project is hosted):
 
 ### Mobile Experience Toggles (`tabs.json` -> `mobileOptions`):
 - `hideWeekNavButtons`: Hides `◀ Prev` and `Next ▶` buttons on mobile (dropdown remains).

@@ -3378,6 +3378,25 @@ td.col-mobile-only {
   #weekly-table th.player-name-col, #weekly-table td.player-name-cell { width: 68% !important; }
   #weekly-table th.total-score-col, #weekly-table td.total-score-cell { width: 18% !important; }
   #weekly-table th.cut-col, #weekly-table td.cut-col { display: none !important; }
+  #weekly-table:not(.has-week-bonus) th.pts-col,
+  #weekly-table:not(.has-week-bonus) td.pts-col,
+  #weekly-table:not(.has-week-bonus) th.bonus-col,
+  #weekly-table:not(.has-week-bonus) td.bonus-col {
+    display: none !important;
+  }
+  #weekly-table.has-week-bonus th:nth-child(1),
+  #weekly-table.has-week-bonus td:nth-child(1) { width: 12% !important; }
+  #weekly-table.has-week-bonus th.player-name-col,
+  #weekly-table.has-week-bonus td.player-name-cell { width: 52% !important; }
+  #weekly-table.has-week-bonus th.pts-col,
+  #weekly-table.has-week-bonus td.pts-col,
+  #weekly-table.has-week-bonus th.bonus-col,
+  #weekly-table.has-week-bonus td.bonus-col,
+  #weekly-table.has-week-bonus th.total-score-col,
+  #weekly-table.has-week-bonus td.total-score-cell {
+    display: table-cell !important;
+    width: 12% !important;
+  }
   .accordion-detail-row, tr.accordion-detail-row { display: table-row !important; }
   .accordion-detail-row td, tr.accordion-detail-row td { display: table-cell !important; }
 
@@ -5679,4 +5698,41 @@ td.cup-pot-col {
 
 body.mobile-hide-week-nav-entirely.mobile-hide-player-search #tab-parbingo .panel-controls-bar {
   display: none !important;
+}
+
+/* Bonus Points & Base PTS Column Styling */
+#weekly-table th.pts-col,
+#weekly-table td.pts-col,
+#weekly-table th.bonus-col,
+#weekly-table td.bonus-col {
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+#weekly-table td.pts-col {
+  font-weight: 600;
+  color: var(--text-muted);
+}
+
+.bonus-pts-badge {
+  display: inline-block;
+  padding: 0.1rem 0.35rem;
+  border-radius: 999px;
+  font-size: 0.76rem;
+  font-weight: 700;
+  background: #dcfce7;
+  color: #166534;
+  border: 1px solid #86efac;
+}
+
+.sc-pill-bonus {
+  background: #dcfce7 !important;
+  color: #166534 !important;
+  border-color: #86efac !important;
+}
+
+.bonus-inline-tag {
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: #166534;
 }

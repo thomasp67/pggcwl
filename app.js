@@ -84,7 +84,8 @@
     fixturesFilter: 'upcoming',   // Active filter for fixtures: 'upcoming' (future) | 'completed'
     fixturesSeason: 'winter',     // Season toggle for fixtures: 'winter' | 'summer'
     fixturesDayFilter: 'Saturday', // Day filter for fixtures: 'Saturday' (default for summer) | 'Wednesday' | 'other' | 'all'
-    competitionsConfig: null      // Master Competitions configuration (config/competitions.json)
+    competitionsConfig: null,     // Master Competitions configuration (config/competitions.json)
+    bonusConfig: null             // Bonus points configuration (config/bonus.json)
   };
 
   // Hole names mapping
@@ -519,6 +520,86 @@
     return state.cutsConfig.adHocCuts.filter(e => String(e.memberId).trim() === mIdStr);
   }
 
+  const DEFAULT_BONUS_CONFIG = {
+    enabled: true,
+    rules: []
+  };
+
+  /**
+   * Returns all enabled bonus rules from config/bonus.json that apply to a given week.
+   */
+  function getActiveBonusRulesForWeek(weekNum, bonusConfig) {
+    const cfg = bonusConfig || state.bonusConfig;
+    if (!cfg || cfg.enabled === false || !Array.isArray(cfg.rules)) return [];
+    const w = Number(weekNum) || 0;
+    return cfg.rules.filter(rule => {
+      if (!rule || rule.enabled === false) return false;
+      const rw = rule.weekNum;
+      if (rw === 0 || rw === 'all' || rw === '*') return true;
+      return Number(rw) === w;
+    });
+  }
+
+  /**
+   * Evaluates bonus points for a single round based on active rules for that week.
+   * Bonus points are added AFTER handicap cuts are calculated and apply to
+   * Weekend Stableford, Winter League, and Cup (never to handicapping or other competitions).
+   */
+  function evaluateBonusRulesForRound(weekNum, holePoints, course, bonusConfig) {
+    const activeRules = getActiveBonusRulesForWeek(weekNum, bonusConfig);
+    const holeBonusPoints = new Array(18).fill(0);
+    if (activeRules.length === 0) {
+      return { bonusPoints: 0, holeBonusPoints, activeLabels: [] };
+    }
+
+    const holes = (course && Array.isArray(course.holes)) ? course.holes : [];
+    const activeLabels = [];
+    let flatBonus = 0;
+
+    activeRules.forEach(rule => {
+      const type = String(rule.type || '').toLowerCase();
+      const mult = (typeof rule.multiplier === 'number' && rule.multiplier > 1) ? (rule.multiplier - 1) : 1;
+      if (rule.label) activeLabels.push(rule.label);
+
+      if (type === 'double_par3' || type === 'double_par4' || type === 'double_par5') {
+        const targetPar = type === 'double_par3' ? 3 : (type === 'double_par4' ? 4 : 5);
+        for (let h = 0; h < 18; h++) {
+          const holePar = holes[h] ? Number(holes[h].par) : 0;
+          if (holePar === targetPar) {
+            holeBonusPoints[h] += (Number(holePoints[h]) || 0) * mult;
+          }
+        }
+      } else if (type === 'double_holes' && Array.isArray(rule.holes)) {
+        const targetSet = new Set(rule.holes.map(n => Number(n)));
+        for (let h = 0; h < 18; h++) {
+          if (targetSet.has(h + 1)) {
+            holeBonusPoints[h] += (Number(holePoints[h]) || 0) * mult;
+          }
+        }
+      } else if (type === 'double_magic2s') {
+        const m2Cfg = state.magic2sConfig || DEFAULT_MAGIC2S_CONFIG;
+        const drawnHoles = (m2Cfg && m2Cfg.weeks && Array.isArray(m2Cfg.weeks[String(weekNum)]))
+          ? m2Cfg.weeks[String(weekNum)].map(n => Number(n)).filter(n => n >= 1 && n <= 18)
+          : [];
+        const targetSet = new Set(drawnHoles);
+        for (let h = 0; h < 18; h++) {
+          if (targetSet.has(h + 1)) {
+            holeBonusPoints[h] += (Number(holePoints[h]) || 0) * mult;
+          }
+        }
+      } else if (type === 'flat_per_round') {
+        flatBonus += Number(rule.flatPoints) || 0;
+      }
+    });
+
+    const holeBonusSum = holeBonusPoints.reduce((a, b) => a + b, 0);
+    return {
+      bonusPoints: holeBonusSum + flatBonus,
+      holeBonusPoints,
+      activeLabels
+    };
+  }
+
   // Default Magic 2's configuration: 20 combinations of 3 par-3 holes from course [1, 9, 12, 13, 17, 18]
   const DEFAULT_MAGIC2S_CONFIG = {
     competitionName: "Magic 2's",
@@ -833,7 +914,7 @@
         return fetch(`config/${cfgFile}?v=${ts}`, fetchOpts);
       };
 
-      const [courseRes, cutsRes, membersRes, lastmanRes, magic2sRes, prizesRes, tabsRes, cupRes, eclecticRes, bingoRes, fixturesRes] = await Promise.all([
+      const [courseRes, cutsRes, membersRes, lastmanRes, magic2sRes, prizesRes, tabsRes, cupRes, eclecticRes, bingoRes, fixturesRes, bonusRes] = await Promise.all([
         fetchConfigWithFallback('course.json', 'course.json'),
         fetchConfigWithFallback('cuts.json', 'cuts.json'),
         fetch(`data/members.json?v=${ts}`, fetchOpts),
@@ -844,7 +925,8 @@
         fetchConfigWithFallback('cup.json', null).catch(() => null),
         fetchConfigWithFallback('eclectic.json', null).catch(() => null),
         fetchConfigWithFallback('bingo.json', 'bingo_config.json').catch(() => null),
-        fetchConfigWithFallback('fixtures.json', 'fixtures_config.json').catch(() => null)
+        fetchConfigWithFallback('fixtures.json', 'fixtures_config.json').catch(() => null),
+        fetchConfigWithFallback('bonus.json', null).catch(() => null)
       ]);
 
       if (!courseRes.ok) throw new Error(`Could not load config/course.json (Status: ${courseRes.status})`);
@@ -941,6 +1023,17 @@
         state.fixturesConfig = DEFAULT_FIXTURES_CONFIG;
       }
 
+      if (bonusRes && bonusRes.ok) {
+        try {
+          state.bonusConfig = await bonusRes.json();
+        } catch (e) {
+          console.warn('Could not parse config/bonus.json', e);
+        }
+      }
+      if (!state.bonusConfig) {
+        state.bonusConfig = DEFAULT_BONUS_CONFIG;
+      }
+
       // Sequential discovery from 01.json to 20.json
       const loadedWeeks = [];
       for (let w = 1; w <= 20; w++) {
@@ -1022,6 +1115,7 @@
     state.bingoConfig = dataset.bingoConfig || state.bingoConfig || DEFAULT_BINGO_CONFIG;
     state.fixturesConfig = dataset.fixturesConfig || state.fixturesConfig || DEFAULT_FIXTURES_CONFIG;
     state.competitionsConfig = dataset.competitionsConfig || state.competitionsConfig || null;
+    state.bonusConfig = dataset.bonusConfig || state.bonusConfig || DEFAULT_BONUS_CONFIG;
     state.latestWeek = state.weeksData.length;
     state.selectedWeek = state.latestWeek;
     state.leaderboardWeek = state.latestWeek;
@@ -1150,8 +1244,18 @@
           const b3 = holePoints.slice(15, 18).reduce((a, b) => a + b, 0);
           const h18 = holePoints[17] || 0;
 
-          // Cut calculation for Week w
+          // Cut calculation for Week w (ALWAYS uses base stablefordTotal, never bonus points)
           const cutVal = calculateCut(stablefordTotal, enteringHCI, state.cutsConfig);
+
+          // Bonus points calculation for Week w (applied after cuts; applies to Stableford, Winter League & Cup)
+          const bonusInfo = evaluateBonusRulesForRound(w, holePoints, state.course, state.bonusConfig);
+          const bonusPoints = bonusInfo.bonusPoints;
+          const totalWithBonus = stablefordTotal + bonusPoints;
+          const holePointsWithBonus = holePoints.map((pt, idx) => pt + (bonusInfo.holeBonusPoints[idx] || 0));
+          const b9WithBonus = holePointsWithBonus.slice(9, 18).reduce((a, b) => a + b, 0);
+          const b6WithBonus = holePointsWithBonus.slice(12, 18).reduce((a, b) => a + b, 0);
+          const b3WithBonus = holePointsWithBonus.slice(15, 18).reduce((a, b) => a + b, 0);
+          const h18WithBonus = holePointsWithBonus[17] || 0;
 
           // Update player's cuts and scores
           player.weeklyCuts.set(w, cutVal);
@@ -1159,7 +1263,12 @@
           player.cumulativeCuts = round1(player.cumulativeCuts + cutVal);
 
           if (player.inLeague) {
-            player.leagueScores.push({ weekNum: w, points: stablefordTotal });
+            player.leagueScores.push({
+              weekNum: w,
+              points: totalWithBonus,
+              basePoints: stablefordTotal,
+              bonusPoints: bonusPoints
+            });
           }
 
           const roundResult = {
@@ -1174,10 +1283,18 @@
             grossTotal: grossTotal,
             stablefordTotal: stablefordTotal,
             points: stablefordTotal,
+            bonusPoints: bonusPoints,
+            holeBonusPoints: bonusInfo.holeBonusPoints,
+            bonusLabels: bonusInfo.activeLabels,
+            totalWithBonus: totalWithBonus,
             b9: b9,
             b6: b6,
             b3: b3,
             h18: h18,
+            b9WithBonus: b9WithBonus,
+            b6WithBonus: b6WithBonus,
+            b3WithBonus: b3WithBonus,
+            h18WithBonus: h18WithBonus,
             holePoints: holePoints,
             holeStrokes: holeStrokes,
             cut: cutVal,
@@ -1225,12 +1342,18 @@
    * - Dead Heats / Ties: Prize shares are pooled and split equally among tied players.
    */
   function assignWeeklyRanks(results) {
+    const getTot = r => (r.totalWithBonus !== undefined ? r.totalWithBonus : r.stablefordTotal);
+    const getB9 = r => (r.b9WithBonus !== undefined ? r.b9WithBonus : r.b9);
+    const getB6 = r => (r.b6WithBonus !== undefined ? r.b6WithBonus : r.b6);
+    const getB3 = r => (r.b3WithBonus !== undefined ? r.b3WithBonus : r.b3);
+    const getH18 = r => (r.h18WithBonus !== undefined ? r.h18WithBonus : r.h18);
+
     results.sort((a, b) => {
-      if (b.stablefordTotal !== a.stablefordTotal) return b.stablefordTotal - a.stablefordTotal;
-      if (b.b9 !== a.b9) return b.b9 - a.b9;
-      if (b.b6 !== a.b6) return b.b6 - a.b6;
-      if (b.b3 !== a.b3) return b.b3 - a.b3;
-      if (b.h18 !== a.h18) return b.h18 - a.h18;
+      if (getTot(b) !== getTot(a)) return getTot(b) - getTot(a);
+      if (getB9(b) !== getB9(a)) return getB9(b) - getB9(a);
+      if (getB6(b) !== getB6(a)) return getB6(b) - getB6(a);
+      if (getB3(b) !== getB3(a)) return getB3(b) - getB3(a);
+      if (getH18(b) !== getH18(a)) return getH18(b) - getH18(a);
       return a.name.localeCompare(b.name);
     });
 
@@ -1257,11 +1380,11 @@
       let j = i + 1;
       while (
         j < results.length &&
-        results[j].stablefordTotal === results[i].stablefordTotal &&
-        results[j].b9 === results[i].b9 &&
-        results[j].b6 === results[i].b6 &&
-        results[j].b3 === results[i].b3 &&
-        results[j].h18 === results[i].h18
+        getTot(results[j]) === getTot(results[i]) &&
+        getB9(results[j]) === getB9(results[i]) &&
+        getB6(results[j]) === getB6(results[i]) &&
+        getB3(results[j]) === getB3(results[i]) &&
+        getH18(results[j]) === getH18(results[i])
       ) {
         j++;
       }
@@ -1906,7 +2029,10 @@
         const s = m.best10[k];
         if (s !== undefined) {
           const hmClass = getLeaderboardChipHeatmapClass(s.points, mode);
-          scoresHtml += `<td class="text-center score-col"><span class="score-chip ${hmClass}" title="Week ${s.weekNum}: ${s.points} ${unitLabel}">${s.points}</span></td>`;
+          const bonusNote = (mode === 'points' && s.bonusPoints > 0)
+            ? ` (${s.basePoints} + ${s.bonusPoints} bonus)`
+            : '';
+          scoresHtml += `<td class="text-center score-col"><span class="score-chip ${hmClass}" title="Week ${s.weekNum}: ${s.points} ${unitLabel}${bonusNote}">${s.points}</span></td>`;
         } else {
           scoresHtml += `<td class="text-center score-col"><span class="score-chip score-empty">-</span></td>`;
         }
@@ -2137,9 +2263,35 @@
       }
     });
 
-    // Subtitle indicator from tabs.json configuration
+    // Subtitle indicator from tabs.json configuration (+ active bonus rule notice if applicable)
+    const activeWeekBonusRules = getActiveBonusRulesForWeek(weekNum, state.bonusConfig);
+    const hasWeekBonus = mode === 'points' && (activeWeekBonusRules.length > 0 || results.some(r => (r.bonusPoints || 0) > 0));
+    const weeklyTableEl = document.getElementById('weekly-table');
+    if (weeklyTableEl) {
+      weeklyTableEl.classList.toggle('has-week-bonus', hasWeekBonus);
+    }
+
     if (elements.weeklySubtitle) {
-      elements.weeklySubtitle.innerHTML = formatInfoTextHtml(getResolvedTabInfoText('tab-weekly', { weekNum, results }));
+      let resolvedSubtitle = getResolvedTabInfoText('tab-weekly', { weekNum, results });
+      if (activeWeekBonusRules.length > 0) {
+        const labels = activeWeekBonusRules.map(r => {
+          if (!r.label) return '';
+          if (String(r.type || '').toLowerCase() === 'double_magic2s') {
+            const m2Cfg = state.magic2sConfig || DEFAULT_MAGIC2S_CONFIG;
+            const drawn = (m2Cfg && m2Cfg.weeks && Array.isArray(m2Cfg.weeks[String(weekNum)]))
+              ? m2Cfg.weeks[String(weekNum)].filter(n => Number(n) > 0)
+              : [];
+            if (drawn.length > 0) {
+              return `${r.label} (Holes ${drawn.join(', ')})`;
+            }
+          }
+          return r.label;
+        }).filter(Boolean).join(', ');
+        if (labels) {
+          resolvedSubtitle += ` • 🌟 Bonus: ${labels}`;
+        }
+      }
+      elements.weeklySubtitle.innerHTML = formatInfoTextHtml(resolvedSubtitle);
     }
 
     let filtered = results;
@@ -2178,6 +2330,7 @@
       if (mode === 'par3') {
         return getPar3PointsTotal(r);
       }
+      if (r.totalWithBonus !== undefined && r.totalWithBonus !== null) return r.totalWithBonus;
       return (r.stablefordTotal !== undefined && r.stablefordTotal !== null) ? r.stablefordTotal : null;
     };
 
@@ -2192,6 +2345,21 @@
           const rankB = b.numericRank || 99999;
           if (rankA !== rankB) return (rankA - rankB) * dir;
           return a.name.localeCompare(b.name);
+        }
+        if (col === 'pts') {
+          const ptsA = a.stablefordTotal !== undefined ? a.stablefordTotal : null;
+          const ptsB = b.stablefordTotal !== undefined ? b.stablefordTotal : null;
+          if (ptsA === null && ptsB === null) return (a.numericRank || 99999) - (b.numericRank || 99999);
+          if (ptsA === null) return 1;
+          if (ptsB === null) return -1;
+          if (ptsA !== ptsB) return (ptsA - ptsB) * dir;
+          return (a.numericRank || 99999) - (b.numericRank || 99999);
+        }
+        if (col === 'bonus') {
+          const bnsA = a.bonusPoints || 0;
+          const bnsB = b.bonusPoints || 0;
+          if (bnsA !== bnsB) return (bnsA - bnsB) * dir;
+          return (a.numericRank || 99999) - (b.numericRank || 99999);
         }
         if (col === 'total') {
           const valA = getWeeklyTotalSortVal(a);
@@ -2228,7 +2396,7 @@
     if (filtered.length === 0) {
       elements.weeklyTbody.innerHTML = `
         <tr>
-          <td colspan="22" class="empty-state">No scorecards found for this week.</td>
+          <td colspan="24" class="empty-state">No scorecards found for this week.</td>
         </tr>
       `;
       return;
@@ -2294,7 +2462,7 @@
         }
       }
 
-      let totalCellDisplay = r.stablefordTotal;
+      let totalCellDisplay = r.totalWithBonus !== undefined ? r.totalWithBonus : r.stablefordTotal;
       if (mode === 'gross') {
         const hasIncomplete = !r.grossScores || r.grossScores.length < 18 || r.grossScores.some(g => !g || g <= 0);
         totalCellDisplay = hasIncomplete ? 'NR' : r.grossTotal;
@@ -2305,6 +2473,15 @@
         const par3Total = getPar3PointsTotal(r);
         totalCellDisplay = par3Total !== null ? par3Total : '-';
       }
+
+      const ptsCellDisplay = mode === 'points'
+        ? r.stablefordTotal
+        : '<span style="color: var(--text-light);">-</span>';
+
+      const bonusVal = r.bonusPoints || 0;
+      const bonusCellDisplay = (mode === 'points' && bonusVal > 0)
+        ? `<span class="bonus-pts-badge" title="${escapeHtml((r.bonusLabels || []).join(', ') || 'Bonus points')}">+${bonusVal}</span>`
+        : '<span style="color: var(--text-light);">-</span>';
 
       const prizeBadgeHtml = (r.prizeMoney && r.prizeMoney > 0)
         ? ` <span class="sweep-prize-badge" title="Weekend Sweep Prize: £${r.prizeMoney.toFixed(2)}">💰 £${r.prizeMoney.toFixed(2)}</span>`
@@ -2324,6 +2501,8 @@
         <td class="text-center"><span class="rank-badge ${rankClass}">${r.pos}</span></td>
         <td class="sticky-col-name player-name-cell">${escapeHtml(r.name)} <span class="player-hci">${formatPlayerHci(r.enteringHCI, r.playingHcap)}</span>${mobileCutDisplay}</td>
         ${holeCellsHtml}
+        <td class="text-center pts-col">${ptsCellDisplay}</td>
+        <td class="text-center bonus-col">${bonusCellDisplay}</td>
         <td class="text-center total-score-cell">${totalCellDisplay}</td>
         <td class="text-center cut-col">${cutDisplay}</td>
       `;
@@ -3372,11 +3551,16 @@
           }
 
           const isCounting = countingWeeks.has(r.weekNum);
+          const hasBonus = (r.bonusPoints || 0) > 0;
+          const displayPts = hasBonus ? (r.totalWithBonus !== undefined ? r.totalWithBonus : (r.stablefordTotal + r.bonusPoints)) : r.stablefordTotal;
+          const bonusSuffix = hasBonus
+            ? ` <span class="bonus-inline-tag" title="${r.stablefordTotal} base pts + ${r.bonusPoints} bonus">(+${r.bonusPoints})</span>`
+            : '';
           const totalCellContent = isCounting
-            ? `<span class="badge-counting-total" title="Counts toward season Best 10">${r.stablefordTotal}</span>`
+            ? `<span class="badge-counting-total" title="Counts toward season Best 10">${displayPts}</span>${bonusSuffix}`
             : (player.inLeague && countingWeeks.size > 0
-                ? `<span class="non-counting-total" title="Non-counting round">${r.stablefordTotal}</span>`
-                : `<span class="total-score-val">${r.stablefordTotal}</span>`);
+                ? `<span class="non-counting-total" title="Non-counting round">${displayPts}</span>${bonusSuffix}`
+                : `<span class="total-score-val">${displayPts}</span>${bonusSuffix}`);
 
           const cutDisplay = r.cut < 0
             ? `<span class="cut-val">${r.cut.toFixed(1)}</span>`
@@ -3851,7 +4035,16 @@
 
       let countbackPillHtml = '';
       if (round && round.b9 !== undefined && round.b6 !== undefined && round.b3 !== undefined) {
-        countbackPillHtml = `<span class="sc-pill" style="white-space: nowrap;" title="Countback: Back 9 / Back 6 / Back 3">Countback: <strong>${round.b9}/${round.b6}/${round.b3}</strong></span>`;
+        const cb9 = round.b9WithBonus !== undefined ? round.b9WithBonus : round.b9;
+        const cb6 = round.b6WithBonus !== undefined ? round.b6WithBonus : round.b6;
+        const cb3 = round.b3WithBonus !== undefined ? round.b3WithBonus : round.b3;
+        countbackPillHtml = `<span class="sc-pill" style="white-space: nowrap;" title="Countback: Back 9 / Back 6 / Back 3">Countback: <strong>${cb9}/${cb6}/${cb3}</strong></span>`;
+      }
+
+      let bonusPillHtml = '';
+      if (round && (round.bonusPoints || 0) > 0) {
+        const bLabels = (round.bonusLabels || []).join(', ');
+        bonusPillHtml = `<span class="sc-pill sc-pill-bonus" style="white-space: nowrap;" title="${escapeHtml(bLabels || 'Bonus points')} (applied to Stableford, Winter League &amp; Cup; not used for handicapping)">Bonus: <strong>+${round.bonusPoints}</strong></span>`;
       }
 
       handicapBadgesHtml = `
@@ -3861,6 +4054,7 @@
             ${adHocPillHtml}
             <span class="sc-pill ${cutPillClass}" style="white-space: nowrap;" title="Handicap adjustment / cut earned from this round">Cut: <strong>${cutDisplay}</strong></span>
             <span class="sc-pill sc-pill-highlight" style="white-space: nowrap;" title="Updated handicap index for next week">New HCI: <strong>${newHciDisplay}</strong></span>
+            ${bonusPillHtml}
             ${countbackPillHtml}
             ${dayPillHtml}
           </div>
@@ -5940,9 +6134,11 @@
     for (let w = 1; w <= availableWeeks; w++) {
       const weekRoundResults = state.weeklyResults.get(w) || [];
       weekRoundResults.forEach(r => {
-        const pts = (typeof r.stablefordTotal === 'number')
-          ? r.stablefordTotal
-          : ((typeof r.points === 'number') ? r.points : 0);
+        const pts = (typeof r.totalWithBonus === 'number')
+          ? r.totalWithBonus
+          : ((typeof r.stablefordTotal === 'number')
+            ? r.stablefordTotal
+            : ((typeof r.points === 'number') ? r.points : 0));
         weeklyPointsMap.set(`${w}_${String(r.memberId)}`, pts);
       });
     }
