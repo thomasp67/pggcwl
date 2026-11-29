@@ -2,6 +2,11 @@
 
 All notable changes to the Port Glasgow Golf Club (PGGC) Winter Season Results Web App are documented in this file.
 
+## [2026-11-29]
+### Fixed
+- **Admin Save Error (`admin/admin.html`)**:
+  - Fixed `ReferenceError: key is not defined` in `saveConfigurations()` where `else if (key === 'bonus')` referenced `key` instead of the loop variable `cat` (`if (cat === 'bonus')`), which broke saving `cuts.json` (including ad-hoc cut edits) and other non-competition configs.
+
 ## [2026-11-22]
 ### Fixed & Improved
 - **Winter Cup Default Round & Round Labels (`app.js`)**:

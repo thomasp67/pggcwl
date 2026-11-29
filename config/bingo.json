@@ -1,7 +1,7 @@
 {
-  "winner": "nett",
-  "hideModeOptions": true,
-  "hideProgressBanner": true,
-  "eligibility": "all",
-  "hideEligibility": true
+    "winner": "nett",
+    "hideModeOptions": true,
+    "hideProgressBanner": true,
+    "eligibility": "all",
+    "hideEligibility": true
 }

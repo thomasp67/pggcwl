@@ -70,6 +70,26 @@
             "durationWeeks": 18,
             "endWeek": 20,
             "reason": "Exceptional score adjustment"
+        },
+        {
+            "id": "adhoc_4003083512_1795968055476",
+            "memberId": "4003083512",
+            "name": "Gordon Convery Jnr",
+            "cut": -1,
+            "startWeek": 5,
+            "durationWeeks": 16,
+            "endWeek": 20,
+            "reason": "Exceptional score adjustment"
+        },
+        {
+            "id": "adhoc_4002658836_1795968074891",
+            "memberId": "4002658836",
+            "name": "Rory Gallagher",
+            "cut": -2,
+            "startWeek": 6,
+            "durationWeeks": 15,
+            "endWeek": 20,
+            "reason": "Exceptional score adjustment"
         }
     ]
 }
