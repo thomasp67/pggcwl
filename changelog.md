@@ -2,6 +2,12 @@
 
 All notable changes to the Port Glasgow Golf Club (PGGC) Winter Season Results Web App are documented in this file.
 
+## [2026-12-13]
+### Fixed & Improved
+- **Scottish Golf Auto-Sync Calendar Fallback (`admin/sync_scottishgolf.js`)**:
+  - Added `lookupCompetitionIdFromCalendar()` and `saveCompetitionIdToConfig()` so when `admin/scottishgolf_comps.json` has an entry with an empty `competitionId` (such as Week 7 on `2026-12-12` / `2026-12-13`), `sync_scottishgolf.js` automatically queries the Scottish Golf calendar for that date, saves the discovered `competitionId`, and proceeds with the sync (supporting multi-day start/end ranges, any `Competition` URL variant, and surfacing expired-cookie errors).
+  - Improved the error message to distinguish between a missing date entry and an entry with an empty `competitionId`.
+
 ## [2026-11-29]
 ### Fixed
 - **Admin Save Error (`admin/admin.html`)**:
