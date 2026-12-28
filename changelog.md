@@ -2,6 +2,13 @@
 
 All notable changes to the Port Glasgow Golf Club (PGGC) Winter Season Results Web App are documented in this file.
 
+## [2026-12-28]
+### Added & Improved
+- **3-Day / Monday Rollover Support (`day c` / `Monday`)**:
+  - Updated `admin/process_raw.js`, `admin/process_raw.php`, and `admin/process_raw.py` so `{week}c.csv` / `{week}c_raw.csv` files are recognized, merged alongside `a` (Saturday) and `b` (Sunday), and tagged with `"day": "Monday"`.
+  - Updated `detectTargetFilename()` in `admin/sync_scottishgolf.js` to map Monday (`getDay() === 1`) to suffix `c` and automatically fall back to the weekend fixture that ended the previous day (Sunday) when auto-detecting the week number from `config/fixtures.json`.
+  - Added `.sc-pill-day.day-mon` styling in `style.css` and `Monday` badge class detection in `app.js` for the scorecard drawer.
+
 ## [2026-12-13]
 ### Fixed & Improved
 - **Scottish Golf Auto-Sync Calendar Fallback (`admin/sync_scottishgolf.js`)**:

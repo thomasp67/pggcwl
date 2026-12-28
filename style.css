@@ -3060,6 +3060,12 @@ td.col-mobile-only {
   color: #86198f;
 }
 
+.sc-pill-day.day-mon {
+  background: #ecfeff;
+  border-color: #a5f3fc;
+  color: #0e7490;
+}
+
 /* Mobile-only accordion pill chips: hidden by default on desktop */
 .sc-pill-mobile-only {
   display: none !important;

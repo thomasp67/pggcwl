@@ -4015,7 +4015,8 @@
       if (playedDay) {
         const isSat = playedDay.toLowerCase().startsWith('sat');
         const isSun = playedDay.toLowerCase().startsWith('sun');
-        const dayClass = isSat ? 'day-sat' : (isSun ? 'day-sun' : '');
+        const isMon = playedDay.toLowerCase().startsWith('mon');
+        const dayClass = isSat ? 'day-sat' : (isSun ? 'day-sun' : (isMon ? 'day-mon' : ''));
         dayPillHtml = `<span class="sc-pill sc-pill-day ${dayClass}" style="white-space: nowrap;" title="Round played on ${escapeHtml(playedDay)}">Day: <strong>${escapeHtml(playedDay)}</strong></span>`;
       }
 

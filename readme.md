@@ -42,10 +42,10 @@ wl/
     ├── .htaccess           # Path-agnostic Apache clean routing for api/* -> api.php
     ├── raw/                # Raw Scottish Golf competition CSV exports (input)
     │   ├── members_raw.csv
-    │   └── {week}a.csv (Sat) / {week}b.csv (Sun) / {week}_raw.csv
-    ├── process_raw.php     # PHP data processor (supports merging Saturday & Sunday files)
-    ├── process_raw.js      # Node.js data processor (supports merging Saturday & Sunday files)
-    ├── process_raw.py      # Python data processor (supports merging Saturday & Sunday files)
+    │   └── {week}a.csv (Sat) / {week}b.csv (Sun) / {week}c.csv (Mon) / {week}_raw.csv
+    ├── process_raw.php     # PHP data processor (supports merging Sat, Sun & Mon files)
+    ├── process_raw.js      # Node.js data processor (supports merging Sat, Sun & Mon files)
+    ├── process_raw.py      # Python data processor (supports merging Sat, Sun & Mon files)
     ├── process_raw.bat     # Windows launcher to process raw data via CLI
     ├── admin_server.js     # Standalone Node.js admin server
     ├── admin.bat           # Windows launcher for Node admin server
